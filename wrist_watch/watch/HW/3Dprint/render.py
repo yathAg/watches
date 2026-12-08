@@ -27,7 +27,7 @@ EDGE_C = np.array([0.10, 0.10, 0.12])
 CASE_C = (0.17, 0.17, 0.19)         # black PLA
 BEZEL_C = (0.74, 0.75, 0.78)        # silver PLA
 CROWN_C = BEZEL_C
-CARRIER_C = (0.95, 0.55, 0.15)      # shown orange so it reads; printed black PETG
+CARRIER_C = (0.95, 0.55, 0.15)      # shown orange so it reads; printed with the set
 DIAL_C = (0.13, 0.13, 0.16)
 BLACK_C = (0.10, 0.10, 0.11)
 METAL_C = (0.78, 0.79, 0.82)
@@ -263,7 +263,7 @@ def steps(M, straps):
     fig = plt.figure(figsize=(20, 14.2))
     fig.text(0.02, 0.985, "Watch case MK III V2: assembly", fontsize=26, weight="bold", color="#2b2b2b", va="top")
     fig.text(0.02, 0.952, "Everything drops in from the top; the screw-on bezel clamps the stack; the crown goes on last. "
-             "Parts: case + bezel + crown (PLA), carrier (PETG), TS11-674-55 switch, 38 x 1.5 crystal, 2 spring bars.",
+             "Parts: case, bezel, crown, carrier (all PLA), TS11-674-55 switch, 38 x 1.5 crystal, 2 spring bars.",
              fontsize=13, color="#555", va="top")
     for i, (img, pr, arrows, t, c) in enumerate(S):
         ax = fig.add_axes([0.01 + (i % 3) * 0.33, 0.50 - (i // 3) * 0.47, 0.32, 0.40])
@@ -292,7 +292,7 @@ def full(M, straps):
     fig = plt.figure(figsize=(24, 13))
     fig.text(0.015, 0.985, "Watch case MK III V2: full assembly", fontsize=28, weight="bold", color="#2b2b2b", va="top")
     fig.text(0.015, 0.95, f"D42 x {W.BEZ_TOP - W.CASE_BOT:.1f} mm at the centre, "
-             f"51 mm lug to lug, 20 mm straps. Black PLA case, silver PLA bezel + crown (shown), PETG carrier.",
+             f"51 mm lug to lug, 20 mm straps. Two full PLA sets (black, silver) to mix and match; shown: black case, silver bezel + crown.",
              fontsize=14, color="#555", va="top")
     ax = fig.add_axes([0.0, 0.0, 0.55, 0.93]); ax.imshow(hero); ax.set_axis_off()
 
@@ -325,7 +325,7 @@ def full(M, straps):
               ("lip clamps the PCB rim", (17.3, 8.4), (2, 14.6), "left"),
               ("case (black PLA)", (-20.2, 9.0), (-37, 11.0), "left"),
               ("watch PCB, LEDs up", (-12, 7.3), (-37, 8.2), "left"),
-              ("carrier (PETG): seat,\nleaf springs, key at 9", (-19.6, 3.5), (-37, 4.2), "left"),
+              ("carrier: seat,\nleaf springs, key at 9", (-19.6, 3.5), (-37, 4.2), "left"),
               ("CR2032", (-3, 4.5), (-37, 0.6), "left"),
               ("TS11 switch (on the PCB back)", (14.5, 1.0), (-3, -4.6), "left"),
               ("bezel: 45 deg bevel,\nsmooth flank", (20.6, 11.7), (25.5, 14.4), "left"),

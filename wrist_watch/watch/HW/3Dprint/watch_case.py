@@ -13,12 +13,13 @@ crystal glued in, screws down onto the case and clamps the stack; the crown is p
            the lip that clamps the PCB rim; 12 tick slots are cut into it.
   CARRIER  Printed PCB carrier / insulating liner: MK II ledge footprint (proven component keep-out), 4 leaf
            springs that push the PCB up against the bezel lip, anti-rotation key at 9 o'clock, a window for the
-           crown sleeve and the switch stem. PETG.
+           crown sleeve and the switch stem. PLA (V1 needed PETG for the crown return tongue,
+           which V2 dropped; the leaves only bend ~0.7 % once, at assembly).
   CROWN    Fluted cap with a sleeve that passes through the wall and press-fits onto the switch stem.
            Push it on until it stops on the boss (the switch bottoms, then the socket slides on), let go: the
            switch spring sets the gap, so the press always ends exactly at the switch's own travel.
   CRYSTAL  Dummy disc for fit tests. The real part is a 38 x 1.5 flat mineral crystal.
-  COUPON   Thread coupon: the top 2.8 mm of the case. Screw the bezel onto it before ordering the case.
+  COUPON   Thread coupon: the top 2.8 mm of the case (STL only, not on a plate) for re-testing thread fits.
 
 Sources
   MK II STLs   watches/wrist_watch/instructibles_archive/Watch_Body_-_MK_II.stl (measured 2026-11-11 and 2026-12-08):
@@ -42,7 +43,7 @@ Print (exported files are already oriented, min Z = 0). 0.08 mm layers (finest),
 supports: the case carries its own.
   case_V2          back down, on its built-in supports (0.2 mm air gap under the back, the lugs and the boss).
   bezel_V2         top face down (the bevel is on the bed). Thread on the outside of the skirt, 45 deg flanks.
-  carrier_V2       bottom down. PETG (leaf springs).
+  carrier_V2       bottom down. PLA.
   crown_V2         end face down, sleeve up (the socket opens upward).
   thread_coupon_V2 top ring of the case, back down.
 Hardware: TS11-674-55-BK-160-RA-D switch, 2x 20 mm spring bars, a 38 x 1.5 crystal, CA glue.
@@ -187,11 +188,9 @@ WINDOW_HW_MM = SLEEVE_D / 2 + 0.5                  # carrier window half-width a
 SW_CLR = 0.4                                       # carrier ledge clearance around the switch body
 
 OUT = {k: PRINT / f"{k}_{VER}" for k in ("case", "bezel", "carrier", "crown", "crystal_dummy", "thread_coupon")}
-PLATES = {   # one lab order each (one material + colour per order); "coupon" is the one to print first
-    "coupon": ("#1A1A1C", "PLA, black (print first: thread fit)", ["thread_coupon", "bezel"]),
-    "black": ("#1A1A1C", "PLA, black", ["case", "bezel", "crown"]),
-    "silver": ("#B8B9BD", "PLA, silver", ["bezel", "crown"]),
-    "carrier": ("#1A1A1C", "PETG, black", ["carrier"])}
+PLATES = {   # one lab order each (one colour per order): a full set of parts on one plate, in two colours
+    "black": ("#1A1A1C", "PLA, black (own filament)", ["case", "bezel", "crown", "carrier"]),
+    "silver": ("#B8B9BD", "PLA, silver", ["case", "bezel", "crown", "carrier"])}
 LAYER_H = "0.08"                                  # finest Bambu profile for a 0.4 nozzle
 WALLS = "3"
 

@@ -19,21 +19,17 @@ The parametric source is `watch_case.py` (build123d + manifold3d); `render.py` m
 |---|---|---|
 | Case | `case_V2` | Body with curved MK II lugs and a female thread (P1.0, 2 turns) in the top of the bore. The crown boss is at 3 o'clock and the carrier key slot at 9. It prints on **built-in break-away supports** in the same STL. |
 | Bezel | `bezel_V2` | Screws on clockwise and seats hard on the case top. Same Ø42 as the case, so the joint is flush (0.2 mm chamfer on both edges). 1.0 mm 45° bevel on the top edge, smooth flank. The crystal is glued into its top recess. Inside, a 45° cone runs from the crystal seat down to the lip that clamps the PCB rim, with 12 tick slots cut into it. |
-| Carrier | `carrier_V2` | Holds and centres the PCB, keyed so it cannot turn. Its ledge follows MK II's proven component keep-out. 4 leaf springs push the PCB up against the bezel lip and take up the stack tolerance. A window at 3 o'clock passes the crown sleeve. PETG. |
+| Carrier | `carrier_V2` | Holds and centres the PCB, keyed so it cannot turn. Its ledge follows MK II's proven component keep-out. 4 leaf springs push the PCB up against the bezel lip and take up the stack tolerance. A window at 3 o'clock passes the crown sleeve. PLA: V1 needed PETG for its crown return tongue, which V2 dropped, and the leaves only bend about 0.7 % once, at assembly. If the PCB rattles after weeks of wear (the leaves crept), reprint it in PETG. |
 | Crown | `crown_V2` | Ø7.6 cap with 14 flutes. Its sleeve goes through the wall and press-fits on the switch's Ø3.5 stem. |
-| Thread coupon | `thread_coupon_V2` | The top 2.8 mm of the case: screw the bezel onto it before printing the whole case. |
+| Thread coupon | `thread_coupon_V2` | The top 2.8 mm of the case, STL only (not on a plate): for re-testing the thread fit after changing the clearance. |
 | Crystal dummy | `crystal_dummy_V2` | 38 × 1.5 disc for fit tests until the real crystal arrives. Not on any plate. |
 
-There is one plate per lab order, because each order is one material and colour. Plates are Bambu Studio projects at 0.08 mm layers (finest), 3 walls, Arachne wall generator. Weights come from a Bambu Studio CLI slice, and no plate gives a slicer warning.
+Each plate holds a full set of parts (case with its supports, bezel, crown, carrier), so one order gives one complete watch case. There are two colours; the parts swap between sets for a two-tone look. Plates are Bambu Studio projects at 0.08 mm layers (finest), 3 walls, Arachne wall generator. Weights come from a Bambu Studio CLI slice, and no plate gives a slicer warning.
 
-| Order | Plate | Parts | Sliced |
-|---|---|---|---|
-| PLA, black (**first**) | `watch_case_coupon_V2.3mf` | Thread coupon + bezel | 1.8 g, ~16 min |
-| PLA, black | `watch_case_black_V2.3mf` | Case (with its supports), bezel, crown | 8.7 g, ~57 min |
-| PLA, silver | `watch_case_silver_V2.3mf` | Bezel, crown | 1.3 g, ~18 min |
-| PETG, black | `watch_case_carrier_V2.3mf` | Carrier | 2.4 g (PLA template), ~30 min |
-
-The silver bezel and crown swap onto the black case for a two-tone look.
+| Order | Plate | Sliced |
+|---|---|---|
+| PLA, black (own filament) | `watch_case_black_V2.3mf` | 11.0 g, ~76 min |
+| PLA, silver | `watch_case_silver_V2.3mf` | 11.0 g, ~76 min |
 
 `python watch_case.py --plates` re-plates from the exported STLs; the lists are in `PLATES`. STEP files of every part are in `cad/` for other CAD or a resin/metal vendor. The case and bezel STEPs are **without the thread**: it is modelled as a mesh, so the STLs have it. Thread spec: single-start right-hand, P1.0, 45° flanks, depth 0.45; the female minor Ø is 38.3 and the male root Ø 37.8 (0.25 radial clearance).
 
@@ -72,7 +68,7 @@ To open: pull the crown off (unless glued), then unscrew the bezel anticlockwise
   - Snap the ribs off with pliers (the posts break at the neck), then sand the back (it is the wrist side).
   - The crown hole is a teardrop (point up), so it needs no support.
 - **Bezel:** top face down, bevel on the bed. The male thread and the inner cone are 45°, so it prints without supports.
-- **Carrier:** bottom down, in PETG (leaf springs).
+- **Carrier:** bottom down.
 - **Crown:** end face down. The socket opens upward.
 - **Thread coupon:** back down.
 
@@ -81,7 +77,7 @@ Printability check: every part was sliced every layer, and anything a 0.4 mm noz
 - On the bezel, carrier and crown it is 0.2–1.2 mm³ of chamfer corners, tick-slot and leaf edges.
 
 ## Fits worth checking
-- **Thread (coupon first).** 0.25 mm radial clearance on 45° flanks.
+- **Thread.** 0.25 mm radial clearance on 45° flanks. Both sets print the full case, so check the fit on the first one.
   - Too tight: raise `PROFILES["fdm"]["thread"]` to 0.3 and regenerate.
   - Sloppy: lower it to 0.2.
 - **Crown socket.** It is Ø3.8 in the model. Small vertical holes print about 0.3–0.4 mm undersize (the jig's Ø1.9 pin holes were press-tight on Ø1.5), so it should grip the Ø3.5 stem.
@@ -91,7 +87,7 @@ Printability check: every part was sliced every layer, and anything a 0.4 mm noz
 - **Thickness.** 13.3 mm at the centre (MK II body: 11.6). The TS11 body is 6.0 mm tall and hangs under the PCB, which sets the height. If the LED side's tallest part is under about 1.5 mm, `GAP_ABOVE_PCB` can drop from 2.5 to 2.0.
 
 ## After the prototype
-Tune the fits, then make the premium case. Set `PROCESS = "sla" / "cnc" / "slm"`: the fits change and the built-in supports drop out (the lugs keep the MK II curve). The carrier stays printed (PETG) in every version; for a metal case it is the insulating liner.
+Tune the fits, then make the premium case. Set `PROCESS = "sla" / "cnc" / "slm"`: the fits change and the built-in supports drop out (the lugs keep the MK II curve). The carrier stays printed in every version (PLA now, PETG if the leaves creep); for a metal case it is the insulating liner.
 
 **On campus:**
 - BIDC Form 3B+: Rigid 10K / High Temp resin, by reservation.
