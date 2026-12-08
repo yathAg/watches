@@ -1,9 +1,12 @@
-"""Programming jig V2 for the binary wrist watch PCB ("dial"), 3 pieces:
+"""Programming jig for the binary wrist watch PCB ("dial"): tray V1, base V3, lid V2. 3 pieces:
   TRAY  - holds the programmer board; 2 pegs up through H2/H4, M3 hex-nut pockets under H1/H3.
   BASE  - sits on the board, guides the pogo pins, centres + keys the dial; 2 M3 x 10 socket-cap screws
           from the top (counterbores in two ears) through H1/H3 into the tray nuts clamp base+board+tray.
   LID   - twist-lock clamp ring that pulls the dial down onto the pins.
 V1 (2 pieces, base self-tapped from below with 4 screws): archive/V1/ (watch_programmer_jig_V1.py, jig_*_V1.*).
+Base V3 (2026-12-08): pin guide holes 1.9 -> 2.0 and flange pockets 2.6 x 0.8 -> 2.8 x 0.9 (the printed V2 holes
+took the pins only with pressure, with no room for solder), and a pocket for the side switch, now a Same Sky TS11
+right-angle tact switch hanging under the dial at 3 o'clock (replaces the V2 button notch). V2: archive/V2/.
 
 Sources
   Programmer : watches/wrist_watch/programming_jig/HW/PCB/programmer.kicad_pcb (KiCad, y down). Dial silk
@@ -13,11 +16,14 @@ Sources
   Watch PCB  : watches/wrist_watch/instructibles_archive/FLVZX1QJUSNBBNV.zip (EAGLE gerbers): round, D 35.2, 1.57 thick.
                Its back-side pads match both programmer groups (<= 0.05 mm, not mirrored), so the dial
                sits LED side up at 0 deg. Top-side parts nearest the edge: TQFP-32 / SOIC-16 pads reach
-               r 16.65, SOIC body r 16.3 x 2.65 tall. Side button (2 THT pins at (14.3, +-1.27)) = 3 o'clock.
+               r 16.65, SOIC body r 16.3 x 2.65 tall. Side switch: 2 THT holes at (14.30, +1.143 / -1.397) = 3 o'clock.
+  Side switch: Same Sky TS11-674-55-BK-160-RA-D (ts11.pdf), on the dial's BACK: body 7.4 W x 6.0 H x 3.5 D,
+               back face 1.15 behind the switching pins, stem D3.5 on an axis 4.0 below the dial's back face,
+               actuator height 5.5 from the body back (stem tip r 18.65).
   Pogo pins  : Mill-Max 0907-2-15-20-75-14-11-0 (programming_jig/HW/PCB/*.pdf): height 7.493, stroke 1.397,
                plunger D 1.07, barrel D 1.50 up to 5.03, collar D 1.63 up to 0.71, flange D 1.83 x 0.41,
                #75 spring 60 gf @ 0.7 mm (~90 gf at the 0.89 mm used here).
-  ESTIMATED  : side button size (BTN_*), measure it; coin-cell holder assumed < 6 mm tall.
+  ESTIMATED  : coin-cell holder assumed < 6 mm tall.
 
 Frame: jig origin = dial centre, +x right, +y toward the programmer's top edge (KiCad -y), z = 0 on the
 programmer's top copper. Lid modelled in its LOCKED position. Twist CLOCKWISE (seen from above) to lock.
@@ -31,14 +37,14 @@ Print (exported files already oriented, min Z = 0), PLA, 0.2 mm layers, 3-4 wall
   jig_tray - floor on the bed. Nut pockets open on the bed face (6 mm bridge over each).
   jig_base - programmer face on the bed. Flange pockets are tiny bridges, groove roofs 1.0 mm overhangs.
   jig_lid  - top face on the bed, lip and 3 lug tabs up. Lugs are 0.9 mm overhangs. Engraved arrow on the bed face.
-Lid lugs are unevenly spaced (fits one way only, button cut-out over the button); the base has flats
+Lid lugs are unevenly spaced (fits one way only); the base has flats
 facing the J13 / J15 headers so a 2x3 IDC plug clears it, and the lug tabs never sweep over them or the ears.
 Hardware: 2x M3 x 10 socket cap (DIN 912) + 2x M3 hex nuts (pressed into the tray from below).
 6 or 12 Mill-Max pins, soldered to the pads (or just dropped into the base pockets and clamped by it).
 Assembly: nuts into the tray -> programmer board onto the pegs -> base onto the pegs -> 2 screws from the top.
 
-    python watch_programmer_jig.py  ->  jig_tray_V1, jig_base_V2, jig_lid_V2 (print/*.stl, cad/*.step),
-                                        print/jig_plate_V2.3mf (all three on one bed, grey), renders/preview.png
+    python watch_programmer_jig.py  ->  jig_tray_V1, jig_base_V3, jig_lid_V2 (print/*.stl, cad/*.step),
+                                        print/jig_plate_V3.3mf (all three on one bed, grey), renders/preview.png
 """
 from math import atan2, cos, degrees, hypot, radians, sin
 from pathlib import Path
@@ -92,8 +98,8 @@ BASE_R = 23.25                                     # tangent to the programmer's
 BORE_R = PCB_R + 0.2                               # centring band around the dial
 BAND_TOP = PCB_TOP - 0.3                           # band stops below the lip
 UPPER_R = 18.2                                     # bore above the band (lip OD + 0.3)
-GUIDE_D = BARREL_D + 0.4                           # small vertical holes print ~0.2 undersize -> ~0.2 clr
-POCKET_D, POCKET_H = 2.6, 0.8                      # flange + solder fillet pocket (pad is D 2.0)
+GUIDE_D = 2.0                                      # V2 1.9 took the pins only with pressure (user, 2026-12-08)
+POCKET_D, POCKET_H = 2.8, 0.9                      # flange D1.83 + solder fillet pocket (pad is D 2.0); V2 2.6 x 0.8
 GUIDE_TOP = 4.8                                    # guide islands top; 1.8 mm below the dial's back
 ISLAND_WALL = 1.6                                  # plastic around each guide hole
 CHAMFER = 0.4                                      # bed-side edge chamfer
@@ -123,7 +129,16 @@ POST_D = 5.0                                       # support posts under the two
 NUT_CEIL = -4.0                                    # nut pocket ceiling (2.4 mm of plastic up to the board)
 USB_CUT_W, USB_CUT_Z = 14.0, -3.5                  # right-wall cut-out for the USB-C plug overmould
 
-# --- side button notch = rotation key (ESTIMATED: measure the button) ---
+# --- side switch under the dial (Same Sky TS11, datasheet) = rotation key; base V3 ---
+SW_PIN_X = 14.30                                   # switching pins (dial frame, gerber drill file)
+SW_Y = -0.127                                      # midway between the two holes
+SW_BACK = SW_PIN_X - 1.15                          # body back face
+SW_DEPTH, SW_W, SW_H = 3.5, 7.4, 6.0               # back -> cover front, width, height below the dial back
+SW_STEM_D, SW_STEM_Z = 3.5, 4.0                    # stem D, axis below the dial's back face
+SW_ACT_H = 5.5                                     # actuator height code 55: body back -> stem tip
+SW_TIP_R = SW_BACK + SW_ACT_H                      # 18.65
+SW_CLR = 0.4                                       # pocket clearance per side
+# --- V2 button notch: only the lid (V2, unchanged) still uses these for its cut-out ---
 BTN_W = 6.0                                        # width along the PCB edge
 BTN_PROUD = 1.5                                    # sticks out past the PCB edge
 BTN_H = 3.5                                        # height above the PCB top
@@ -163,9 +178,9 @@ BTN_CUT_R = BTN_R_OUT + 0.5                        # lid cut-out clears the butt
 ENGRAVE = 0.6
 
 PRINT, CAD = HERE / "print", HERE / "cad"
-OUT_BASE, OUT_LID, OUT_TRAY = PRINT / "jig_base_V2", PRINT / "jig_lid_V2", PRINT / "jig_tray_V1"  # .step in CAD
+OUT_BASE, OUT_LID, OUT_TRAY = PRINT / "jig_base_V3", PRINT / "jig_lid_V2", PRINT / "jig_tray_V1"  # .step in CAD
 OUT_PNG = HERE / "renders" / "preview.png"
-OUT_PLATE = PRINT / "jig_plate_V2.3mf"               # all 3 parts on one bed, Bambu Studio project, one colour
+OUT_PLATE = PRINT / "jig_plate_V3.3mf"               # all 3 parts on one bed, Bambu Studio project, one colour
 PLATE_COLOUR = "#8E9094"                            # grey PLA
 PLATE_GAP = 8.0
 
@@ -249,6 +264,19 @@ def roof(theta, t0):
     return LUG_TOP_LOCK - DETENT + f * (LOCK_DROP + DETENT)
 
 
+def switch_cuts():
+    """Pocket for the TS11 body and a slot for its stem, open to the top so the dial drops straight in."""
+    z_body = -1.0                                   # through: nothing on the programmer under it (KiCad)
+    body = prism([(SW_BACK - SW_CLR, SW_Y - SW_W / 2 - SW_CLR), (SW_BACK + SW_DEPTH + SW_CLR, SW_Y - SW_W / 2 - SW_CLR),
+                  (SW_BACK + SW_DEPTH + SW_CLR, SW_Y + SW_W / 2 + SW_CLR), (SW_BACK - SW_CLR, SW_Y + SW_W / 2 + SW_CLR)],
+                 z_body, Z_TOP + 1)
+    hw = SW_STEM_D / 2 + SW_CLR
+    z_stem = -1.0                                   # stem bottom is only 0.45 up: cut through, no sliver
+    stem = prism([(BORE_R - 1.0, SW_Y - hw), (SW_TIP_R + SW_CLR, SW_Y - hw), (SW_TIP_R + SW_CLR, SW_Y + hw),
+                  (BORE_R - 1.0, SW_Y + hw)], z_stem, Z_TOP + 1)
+    return [body, stem]
+
+
 def base_part():
     body = revolve_rz([(BORE_R + CHAMFER, 0), (BASE_R - CHAMFER, 0), (BASE_R, CHAMFER),
                        (BASE_R, Z_TOP - 0.6), (BASE_R - 0.6, Z_TOP), (UPPER_R + 0.4, Z_TOP),
@@ -268,13 +296,13 @@ def base_part():
     body = body + prism(hull_pts(row), 0, GUIDE_TOP) + prism(hull_pts(isp), 0, GUIDE_TOP)
     cuts = []
     for x, y in pins:
-        cuts += [disc(x, y, GUIDE_D, -1, GUIDE_TOP + 1, 32), disc(x, y, POCKET_D, -1, POCKET_H, 32)]
+        cuts += [disc(x, y, GUIDE_D, -1, GUIDE_TOP + 1, 64), disc(x, y, POCKET_D, -1, POCKET_H, 64)]
     for x, y in screws:                             # M3 clearance + head counterbore from the top
         cuts += [disc(x, y, CLEAR_D, -1, Z_TOP + 1, 48), disc(x, y, CBORE_D, SEAT_Z, Z_TOP + 1, 64)]
     for x, y in pegs:                               # sockets for the tray pegs
         cuts.append(disc(x, y, SOCKET_D, -1, PEG_TOP + 0.4, 48))
-    # button notch / rotation key at 0 deg
-    cuts.append(sector(BORE_R - 1.0, BTN_R_OUT, -BTN_HW, BTN_HW, BTN_Z0, Z_TOP + 1))
+    # side switch (TS11 under the dial) = rotation key at 0 deg: body pocket, and a stem slot through the band
+    cuts += switch_cuts()
     # bayonet: entry slot + ramped groove (1 deg steps; prints in 0.2 mm layers anyway)
     for t0 in SLOT_ANGLES:
         cuts.append(sector(GROOVE_R, BASE_R + 1, t0 - SLOT_HW, t0 + SLOT_HW, GROOVE_FLOOR, Z_TOP + 1))
@@ -408,6 +436,18 @@ def checks():
     assert tip >= TRAY_Z0 + 0.2, f"screw tip {tip} sticks out of the tray bottom"
     assert NUT_CEIL - NUT_H - TRAY_Z0 >= 0.3 and -BOARD_T - NUT_CEIL >= 2.0, "nut pocket placement"
     assert max(pin_r) + GUIDE_D / 2 + 1.0 < BORE_R, "guide hole too close to the bore"
+    web = min(hypot(a[0] - b[0], a[1] - b[1]) for i, a in enumerate(pins) for b in pins[i + 1:]) - GUIDE_D
+    assert web >= 0.6, f"web between guide holes {web:.2f} < 0.6"
+    # TS11 pocket vs the pin guides, and the stem tip vs the H4 peg
+    for x, y in pins:
+        dx = max(SW_BACK - SW_CLR - x, 0, x - (SW_BACK + SW_DEPTH + SW_CLR))
+        dy = max(SW_Y - SW_W / 2 - SW_CLR - y, 0, y - (SW_Y + SW_W / 2 + SW_CLR))
+        assert hypot(dx, dy) >= GUIDE_D / 2 + 0.8, f"switch pocket too close to the pin at ({x:.1f}, {y:.1f})"
+    peg_in = min(hypot(*p) for p in pegs if p[0] > 0) - PEG_D / 2
+    assert SW_TIP_R + 0.2 < peg_in, f"stem tip {SW_TIP_R:.2f} too close to the H4 peg ({peg_in:.2f})"
+    assert PCB_BOT - SW_H >= 0.4, "switch body touches the programmer"
+    print(f"guide holes D{GUIDE_D} (web {web:.2f}), flange pockets D{POCKET_D} x {POCKET_H}; "
+          f"switch body bottom z {PCB_BOT - SW_H:.2f}, stem tip r {SW_TIP_R:.2f} (H4 peg from r {peg_in:.2f})")
     # angular keep-outs for the lid tabs (r 22.2-25.1, z >= 7.5) and the base grooves (r 22.25-24.25)
     def ang_span(pts, r_lo):
         pts = pts[np.hypot(pts[:, 0], pts[:, 1]) >= r_lo]

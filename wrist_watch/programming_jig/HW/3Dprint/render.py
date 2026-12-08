@@ -5,9 +5,10 @@ exploded, and a locked cutaway through both M3 screws (x = 0 plane).
 Rasteriser: numpy z-buffer, 2x supersampled, flat shaded, outlines on B-rep face edges (same approach as
 ../watch_holder/render.py). Context models are simplified stand-ins placed from the KiCad / gerber data:
 programmer outline, USB-C, CP2102N, AMS1117, 0805s, J13/J15 headers; dial PCB with TQFP-32, SOIC-16,
-LED grid, side button (ESTIMATED size, as in the jig script) and a CR2032 underneath.
+LED grid, the Same Sky TS11 side switch under the dial (datasheet, as in the jig script) and a CR2032 underneath.
 
-    python render.py  ->  renders/render_unlocked / render_locked / render_exploded / render_cutaway .png
+    python render.py  ->  renders/render_unlocked / render_locked / render_exploded / render_cutaway .png and
+                          render_assembly_V3.png (assembled, cut through the switch axis)
 """
 import csv
 from math import cos, radians, sin
@@ -109,10 +110,11 @@ def dial(z_bot):
            [(x, y) for y in (-0.5, -3.0) for x in (-6.9, -2.3, 2.3, 6.9)]
     l = [box(x, y, zt, 1.6, 0.8, 0.6) for x, y in leds]
     items.append((sum(l[1:], l[0]), LED_C))
-    r_in = 14.3 - 1.6                                                                       # side button (ESTIMATED)
-    btn = box((r_in + J.PCB_R) / 2, 0, zt, J.PCB_R - r_in, J.BTN_W, J.BTN_H - 0.6)
-    act = Pos(J.PCB_R, 0, zt + 1.5) * Rot(0, 90, 0) * Cylinder(1.0, J.BTN_PROUD, align=MIN)
-    items += [(btn, METAL_C), (act, BLACK_C)]
+    sw = box(J.SW_BACK + J.SW_DEPTH / 2, J.SW_Y, z_bot - J.SW_H, J.SW_DEPTH, J.SW_W, J.SW_H)    # TS11 under the dial
+    stem_len = J.SW_TIP_R - (J.SW_BACK + J.SW_DEPTH)
+    stem = (Pos(J.SW_BACK + J.SW_DEPTH, J.SW_Y, z_bot - J.SW_STEM_Z) * Rot(0, 90, 0)
+            * Cylinder(J.SW_STEM_D / 2, stem_len, align=MIN))
+    items += [(sw, METAL_C), (stem, BLACK_C)]
     items.append((cyl(-0.66, -0.83, z_bot - 3.6, 20.0, 3.2), CELL_C))                       # CR2032 (holder omitted)
     return items
 
@@ -265,9 +267,10 @@ def render(items, path, azim=-60, elev=32, title=None, sub=None, dist=3.4, frame
     print("wrote", path.name, f"({len(T)} tris)")
 
 
-def cut(items, x0):
-    """Keep the x < x0 half (cutaway)."""
-    keep = Pos(x0 - 100, 0, -50) * Box(200, 400, 200, align=(Align.CENTER, Align.CENTER, Align.MIN))
+def cut(items, x0, axis="x"):
+    """Keep the x < x0 half (or y < x0 with axis="y") for a cutaway."""
+    keep = (Pos(x0 - 100, 0, -50) * Box(200, 400, 200, align=(Align.CENTER, Align.CENTER, Align.MIN)) if axis == "x"
+            else Pos(0, x0 - 200, -50) * Box(400, 400, 200, align=(Align.CENTER, Align.CENTER, Align.MIN)))
     out = []
     for p, c in items:
         q = p & keep
@@ -310,6 +313,12 @@ def main():
            title="Cutaway through the screws, locked",
            sub="M3 x 10 from the top: base ear -> programmer -> nut in the tray | lip on the dial rim | "
                "pegs and pogo pins behind")
+    render(cut(stack + pogo_pins(J.COMPRESS) + dial(J.PCB_BOT) + lid_locked, J.SW_Y, "y"),
+           HERE / "renders" / "render_assembly_V3.png", azim=90, elev=12, dist=3.2,
+           frame=[(-28, J.SW_Y - 6, -8), (28, J.SW_Y, 15)],
+           title="Assembled, cut through the side switch (base V3)",
+           sub=f"dial LED side up on the pogo pins, lid locked | TS11 switch hangs into the base pocket at 3 o'clock (left in this view) "
+               f"(right) | pin guides D{J.GUIDE_D}, flange pockets D{J.POCKET_D}")
 
 
 if __name__ == "__main__":
