@@ -1,4 +1,7 @@
-"""Binary wrist watch case MK III, V2: a parametric redesign of Sverd Industries' MK II case.
+"""Binary wrist watch case MK III, V3: a parametric redesign of Sverd Industries' MK II case.
+V3 (2026-12-10, after the V2 prints): break-away supports that release (ribs never touch; 64 tapered tips), a hedge
+case B with weaker supports, a smooth bezel cone (tick slots strung), and a 7-crown socket ladder (V2's D3.8 socket
+was very loose: the stem is thinner than D3.5). V2 is in archive/V2/.
 One top-loading body with a screw-on bezel (V1's back-loading variant A and twist-lock variant B are in
 archive/V1/). Everything drops in from the top: carrier, then the PCB with its side switch; the bezel, with the
 crystal glued in, screws down onto the case and clamps the stack; the crown is pushed onto the switch last.
@@ -6,20 +9,22 @@ crystal glued in, screws down onto the case and clamps the stack; the crown is p
   CASE     Body with MK II-style curved lugs: the lug tops fall away in a convex arc, the lug undersides curve
            down 1.6 mm toward the wrist, and the lugs blend into the round body with R3 fillets in plan.
            Female thread in the top of the bore. The flat back sits on BUILT-IN BREAK-AWAY SUPPORTS (the lug
-           tips are the lowest points), part of the same STL: snap them off and sand the back.
+           tips are the lowest points), part of the same STL: ribs 0.24 below the part, contact only through
+           tapered tips; peel them off and sand the back. case_b: the same case on weaker supports (hedge).
   BEZEL    Screws on (right-hand, P1.0, 45 deg flanks) and seats hard on the case top, flush with the flank
            (same OD, 0.2 mm chamfers on both edges of the joint). 45 deg bevel on the top edge, smooth flank.
            The crystal is glued into its top recess. Inside, one 45 deg cone runs from the crystal seat down to
-           the lip that clamps the PCB rim; 12 tick slots are cut into it.
+           the lip that clamps the PCB rim (smooth: V2's tick slots strung).
   CARRIER  Printed PCB carrier / insulating liner: MK II ledge footprint (proven component keep-out), 4 leaf
            springs that push the PCB up against the bezel lip, anti-rotation key at 9 o'clock, a window for the
            crown sleeve and the switch stem. PLA (V1 needed PETG for the crown return tongue,
            which V2 dropped; the leaves only bend ~0.7 % once, at assembly).
-  CROWN    Fluted cap with a sleeve that passes through the wall and press-fits onto the switch stem.
+  CROWN    Fluted cap with a sleeve that passes through the wall and press-fits onto the switch stem. Exported
+           as a ladder of socket sizes (SOCKET_LADDER), marked by 1-7 notches in the sleeve end.
            Push it on until it stops on the boss (the switch bottoms, then the socket slides on), let go: the
            switch spring sets the gap, so the press always ends exactly at the switch's own travel.
   CRYSTAL  Dummy disc for fit tests. The real part is a 38 x 1.5 flat mineral crystal.
-  COUPON   Thread coupon: the top 2.8 mm of the case (STL only, not on a plate) for re-testing thread fits.
+  COUPONS  Thread coupon (the top 2.8 mm of the case) and support-release coupon: STL only, not on the plate.
 
 Sources
   MK II STLs   watches/wrist_watch/instructibles_archive/Watch_Body_-_MK_II.stl (measured 2026-11-11 and 2026-12-08):
@@ -41,18 +46,18 @@ z = 0 is the inner floor. Modelled assembled.
 
 Print (exported files are already oriented, min Z = 0). 0.08 mm layers (finest), 3 walls, Arachne. No slicer
 supports: the case carries its own.
-  case_V2          back down, on its built-in supports (0.2 mm air gap under the back, the lugs and the boss).
-  bezel_V2         top face down (the bevel is on the bed). Thread on the outside of the skirt, 45 deg flanks.
-  carrier_V2       bottom down. PLA.
-  crown_V2         end face down, sleeve up (the socket opens upward).
-  thread_coupon_V2 top ring of the case, back down.
+  case_V3, case_b_V3  back down, on built-in supports (gap 0.24 / 0.32 under the back, the lugs and the boss).
+  bezel_V3            top face down (the bevel is on the bed). Thread on the outside of the skirt, 45 deg flanks.
+  carrier_V3          bottom down. PLA. Same part as V2 (not on the plate).
+  crown_s*_V3         end face down, sleeve up (the socket opens upward).
+  *_coupon_V3         back down.
 Hardware: TS11-674-55-BK-160-RA-D switch, 2x 20 mm spring bars, a 38 x 1.5 crystal, CA glue.
 
-    python watch_case.py             -> print/*_V2.stl, cad/*_V2.step, renders/render_V2.png, render_parts_V2.png,
+    python watch_case.py             -> print/*_V3.stl, cad/*_V3.step, renders/render_V3.png, render_parts_V3.png,
                                         and one Bambu plate per lab order (PLATES) in print/
     python watch_case.py --plates    -> only re-plate from the exported STLs
     python watch_case.py --no-plates -> everything except the plates
-    python render.py                 -> renders/assembly_V2.png (steps) and assembly_full_V2.png
+    python render.py                 -> renders/assembly_V3.png (steps) and assembly_full_V3.png
 """
 import json
 import struct
@@ -69,7 +74,7 @@ from manifold3d import CrossSection, FillRule, JoinType, Manifold, Mesh, OpType
 HERE = Path(__file__).parent
 PRINT, CAD, RENDERS = HERE / "print", HERE / "cad", HERE / "renders"
 SEG = 128
-VER = "V2"
+VER = "V3"
 
 # --- process (sets fits) ---
 PROCESS = "fdm"                                    # "fdm" | "sla" | "cnc" | "slm"
@@ -92,7 +97,9 @@ SW_PIN_X, SW_Y = 14.30, -0.127                     # switching pins (gerber), mi
 SW_BACK = SW_PIN_X - 1.15                          # body back face
 SW_DEPTH, SW_W, SW_H = 3.5, 7.4, 6.0               # back -> cover front, width, height below the PCB
 SW_FRONT = SW_BACK + SW_DEPTH                      # 16.65
-SW_STEM_D, SW_STEM_Z = 3.5, 4.0                    # stem D, axis below the PCB back face
+SW_STEM_D, SW_STEM_Z = 3.3, 4.0                    # stem D ESTIMATED (V2 assumed 3.5; the user found it thinner:
+                                                   # a D3.8 socket was very loose), axis below the PCB back face
+SW_STEM_D_MEASURED = None                          # caliper value, if measured: the socket becomes it - 0.05
 SW_ACT_H = 5.5                                     # code 55: body back -> stem tip
 SW_TIP_R = SW_BACK + SW_ACT_H                      # 18.65: inside the bore, so the PCB drops straight in
 SW_TRAVEL = 0.25                                   # 0.15-0.35
@@ -126,8 +133,8 @@ BEVEL = 1.0                                        # 45 deg bevel on the top out
 REC_R = CRYSTAL_D / 2 + 0.1                        # glued crystal recess
 SEAT_R = REC_R - 0.8                               # crystal seat ring 0.7 wide
 LIP_IN = 16.9                                      # lip on the PCB rim, clear of the pads (16.65)
-LIP_TOP = CRYSTAL_BOT - (SEAT_R - LIP_IN)          # 45 deg cone from the seat down to the lip
-TICK_R, TICK_W, TICK_D = (LIP_IN - 0.5, LIP_IN + 1.0), 0.6, 0.4   # tick slots cut into the cone
+LIP_TOP = CRYSTAL_BOT - (SEAT_R - LIP_IN)          # 45 deg cone from the seat down to the lip: smooth (V2's 12 tick
+                                                   # slots split every layer into 12 pieces and strung)
 BEZ_FLUTES = 0                                     # smooth flank (user); e.g. 72 adds grip flutes
 
 # --- lugs + flush strap shoulder ---
@@ -149,17 +156,27 @@ STRAP_GAP = 0.3
 SHOULDER_Y = {k: round(BAR_Y - t / 2 - STRAP_GAP, 2) for k, t in STRAP_T.items()}   # 21.77 / 22.02
 
 # --- built-in supports (FDM) ---
-SUP_GAP = 0.2                                      # air gap under the part (one 0.2 layer)
-SUP_RIB, SUP_PITCH = 0.8, 2.4                      # ribs along x
+# V2 failed: ~360 solid 0.8 x 0.8 posts (every 2.4 mm on every rib, ~230 mm2, 11 % of the back) welded the grid on.
+# V3: the ribs never touch; sparse tapered tips (~1 % contact) snap at the tip; 3-layer gap at 0.08 mm layers.
+SUP_GAP = 0.24                                     # air gap under the part: 3 layers at 0.08
+SUP_RIB, SUP_PITCH = 0.8, 2.4                      # ribs along x (the back bridges <= 1.6 between them)
+SUP_RIB_TOP, SUP_RIB_TOP_H = 0.4, 0.24             # rib top narrowed to one line for its last 0.24 (welds less)
 SUP_CROSS = 6.0                                    # cross ribs along y every 6 mm
 SUP_INSET = 0.4                                    # ribs stay this far inside the outline
-SUP_POST, SUP_POST_PITCH = 0.8, 2.4                # contact posts across the gap: the slicer sees the back as
-                                                   # supported (no "floating regions"), the posts snap at the neck
+SUP_TIP_D, SUP_TIP_BASE = 0.7, 0.8                 # contact tip: cone from the rib width to D0.7 at the part (Bambu
+                                                   # G-code: a D0.5 / 0.6 top is dropped in its last layers, no contact)
+SUP_B = (0.32, 0.6)                                # hedge case B (gap, tip): near-zero contact, releases if A sticks
+SUP_TIP_PITCH = 4.8                                # along every other rib, staggered
+SUP_COUPONS = ((0.24, 0.6), (0.24, 0.7), (0.32, 0.6))   # (gap, tip) release coupons: as the case / stronger /
+                                                        # weaker; 1 / 2 / 3 edge notches
 
 # --- crown (printed cap + sleeve, press fit on the TS11 stem) ---
 HOLE_D = 5.7                                       # wall hole (teardrop, point up)
 SLEEVE_D = 5.2                                     # 0.25 per side in the hole
-SOCKET_D = SW_STEM_D + 0.3                         # small vertical holes print ~0.3-0.4 under (jig, 2026-12-08)
+SOCKET_LADDER = ((SW_STEM_D_MEASURED - 0.05,) if SW_STEM_D_MEASURED else
+                 (2.4, 2.6, 2.8, 3.0, 3.2, 3.35, 3.5))   # V2's D3.8 printed true at 0.08 mm layers: very loose.
+                                                   # One crown per size (1-7 notches on the sleeve end): use the snug one
+SOCKET_D = SOCKET_LADDER[-1]                       # drawn in the assembly / checks
 BOSS_D, BOSS_PROUD = 7.2, 0.4
 BOSS_END_R = CASE_R + BOSS_PROUD                   # 21.4: the cap stops here at full press
 CAP_R0 = BOSS_END_R + SW_TRAVEL                    # cap inner face at rest (switch spring sets it)
@@ -187,10 +204,13 @@ KEY_R_OUT = GROOVE_R - 0.25
 WINDOW_HW_MM = SLEEVE_D / 2 + 0.5                  # carrier window half-width at 3 o'clock (crown sleeve, stem)
 SW_CLR = 0.4                                       # carrier ledge clearance around the switch body
 
-OUT = {k: PRINT / f"{k}_{VER}" for k in ("case", "bezel", "carrier", "crown", "crystal_dummy", "thread_coupon")}
-PLATES = {   # one lab order each (one colour per order): a full set of parts on one plate, in two colours
-    "black": ("#1A1A1C", "PLA, black (own filament)", ["case", "bezel", "crown", "carrier"]),
-    "silver": ("#B8B9BD", "PLA, silver", ["case", "bezel", "crown", "carrier"])}
+CROWNS = [f"crown_s{d:.2f}".rstrip("0").replace(".", "p").rstrip("p") + ("p0" if d == int(d) else "")
+          for d in SOCKET_LADDER]                    # crown_s2p4 ... crown_s3p35, crown_s3p5
+OUT = {k: PRINT / f"{k}_{VER}" for k in ["case", "case_b", "bezel", "carrier", "crystal_dummy", "thread_coupon", "support_coupon"]
+       + CROWNS}
+PLATES = {   # one lab order (colour and material are asked at order time); the V2 carriers are reused
+    "black": ("#1A1A1C", "PLA, black", ["case", "case_b", "bezel"] + CROWNS)}   # last lab print of the semester:
+                                                   # two cases (supports A and B) to hedge the break-away
 LAYER_H = "0.08"                                  # finest Bambu profile for a 0.4 nozzle
 WALLS = "3"
 
@@ -532,13 +552,9 @@ def bezel_brep():
                        (CASE_R - JOINT_CH, CASE_TOP), (CASE_R, CASE_TOP + JOINT_CH), (CASE_R, BEZ_TOP - BEVEL),
                        (CASE_R - BEVEL, BEZ_TOP), (REC_R, BEZ_TOP), (REC_R, CRYSTAL_BOT), (SEAT_R, CRYSTAL_BOT),
                        (LIP_IN, LIP_TOP)])
-    cuts = []
-    for k in range(12):                                    # chapter ticks cut into the cone (12 o'clock wider)
-        a = 90 - 30 * k
-        hw = ang(TICK_W * (1.8 if k == 0 else 1.0) / 2, LIP_IN)
-        cuts.append(sector(TICK_R[0], TICK_R[1], a - hw, a + hw, LIP_TOP - TICK_D, BEZ_TOP + 1))
-    if BEZ_FLUTES:
-        cuts += [disc((CASE_R + 0.1) * cos(2 * np.pi * k / BEZ_FLUTES), (CASE_R + 0.1) * sin(2 * np.pi * k / BEZ_FLUTES),
+    if not BEZ_FLUTES:
+        return body
+    cuts = [disc((CASE_R + 0.1) * cos(2 * np.pi * k / BEZ_FLUTES), (CASE_R + 0.1) * sin(2 * np.pi * k / BEZ_FLUTES),
                       0.6, CASE_TOP + 0.4, BEZ_TOP - BEVEL, 16) for k in range(BEZ_FLUTES)]
     return body - Compound(cuts)
 
@@ -550,8 +566,9 @@ def bezel_part():
     return b, to_manifold(b) + th
 
 
-def crown_part():
-    """Crown in its own frame: z = 0 at the cap inner face, +z outward, sleeve along -z."""
+def crown_part(socket_d=SOCKET_D, notches=0):
+    """Crown in its own frame: z = 0 at the cap inner face, +z outward, sleeve along -z.
+    `notches` 0.6 x 0.4 slots in the sleeve end mark the socket size (hidden inside the case)."""
     sl = CAP_R0 - SLEEVE_END_R
     so = CAP_R0 - SOCKET_END_R                              # socket from the sleeve end up to z = -so
     r = CAP_D / 2
@@ -560,9 +577,11 @@ def crown_part():
     rc = r + FLUTE_D / 2 - FLUTE_CUT
     fl = [disc(rc * cos(2 * np.pi * k / CAP_FLUTES), rc * sin(2 * np.pi * k / CAP_FLUTES), FLUTE_D, 0.35,
                CAP_L - 0.6, 24) for k in range(CAP_FLUTES)]
-    sock = revolve_rz([(0, -sl - 1), (SOCKET_D / 2 + 0.3, -sl - 1), (SOCKET_D / 2 + 0.3, -sl),   # lead-in chamfer
-                       (SOCKET_D / 2, -sl + 0.3), (SOCKET_D / 2, -so), (0, -so)])
-    return body - Compound(fl) - sock
+    sock = revolve_rz([(0, -sl - 1), (socket_d / 2 + 0.3, -sl - 1), (socket_d / 2 + 0.3, -sl),   # lead-in chamfer
+                       (socket_d / 2, -sl + 0.3), (socket_d / 2, -so), (0, -so)])
+    hw = ang(0.3, SLEEVE_D / 2)
+    marks = [sector(0.5, SLEEVE_D / 2 + 0.2, 40 * k - hw, 40 * k + hw, -sl - 0.1, -sl + 0.4) for k in range(notches)]
+    return body - Compound(fl + marks) - sock
 
 
 def crown_assembled(cap, travel=0.0):
@@ -574,33 +593,67 @@ def crystal_part():
     return revolve_rz([(0, 0), (CRYSTAL_D / 2 - 0.05, 0), (CRYSTAL_D / 2 - 0.05, CRYSTAL_T), (0, CRYSTAL_T)])
 
 
-def supports_for(case_m):
-    """Break-away ribs from the bed (lowest lug tip) up to SUP_GAP below the back, the lug undersides and the boss."""
-    z_bed = CASE_BOT - LUG_DROP
-    foot = case_m.project().offset(-SUP_INSET, JoinType.Round, circular_segments=48)
-    ribs = [rect_cs(-30, y - SUP_RIB / 2, 30, y + SUP_RIB / 2) for y in np.arange(-LUG_TIP_Y, LUG_TIP_Y + 0.01, SUP_PITCH)]
-    ribs += [rect_cs(x - SUP_RIB / 2, -30, x + SUP_RIB / 2, 30) for x in np.arange(-3 * SUP_CROSS, 3 * SUP_CROSS + 0.01, SUP_CROSS)]
-    grid = CrossSection.batch_boolean(ribs, OpType.Add) ^ foot
-    tall = Manifold.extrude(grid, Z_CROWN + BOSS_D / 2 - z_bed).translate([0, 0, z_bed])
-    sup = tall - case_m.translate([0, 0, -SUP_GAP]) - case_m
-    keep = []
-    for p in sup.decompose():
-        bb = p.bounding_box()
-        if p.volume() > 0.3 and bb[5] - bb[2] > 0.4 and bb[2] < z_bed + 0.01:   # tall enough, standing on the bed
-            keep.append(p)
+TIP_SINK = 0.12                                    # tips run this far into the part: >1 layer, so the contact layer
+                                                   # is never the slicer's boundary sample (V3 G-code check)
+
+
+def supports_for(part_m, z_bed, z_top, gap=SUP_GAP, tip_d=SUP_TIP_D):
+    """Break-away supports under every downward face of part_m between z_bed and z_top.
+    Ribs (SUP_RIB wide, the last SUP_RIB_TOP_H narrowed to SUP_RIB_TOP) stop `gap` below the part and never touch it;
+    tapered tips (SUP_TIP_BASE on the wide rib -> tip_d at the part) on every other rib, staggered, carry it.
+    Returns (ribs, tips)."""
+    bb = part_m.bounding_box()
+    foot = part_m.project().offset(-SUP_INSET, JoinType.Round, circular_segments=48)
+    cx = (bb[0] + bb[3]) / 2
+    ys = np.arange(bb[1] + SUP_INSET, bb[4] - SUP_INSET + 0.01, SUP_PITCH)
+    n = int((bb[3] - bb[0]) / 2 // SUP_CROSS)
+    xs = cx + SUP_CROSS * np.arange(-n, n + 1)
+
+    def grid(w):
+        g = [rect_cs(bb[0] - 1, y - w / 2, bb[3] + 1, y + w / 2) for y in ys]
+        g += [rect_cs(x - w / 2, bb[1] - 1, x + w / 2, bb[4] + 1) for x in xs]
+        return CrossSection.batch_boolean(g, OpType.Add) ^ foot
+
+    h = z_top - z_bed
+    wide = Manifold.extrude(grid(SUP_RIB), h).translate([0, 0, z_bed]) - part_m.translate([0, 0, -gap - SUP_RIB_TOP_H])
+    narrow = Manifold.extrude(grid(SUP_RIB_TOP), h).translate([0, 0, z_bed]) - part_m.translate([0, 0, -gap])
+    sup = (wide + narrow) - part_m
+    keep = [p for p in sup.decompose() if p.volume() > 0.3 and p.bounding_box()[5] - p.bounding_box()[2] > 0.4
+            and p.bounding_box()[2] < z_bed + 0.01]                      # tall enough, standing on the bed
     ribs = Manifold.batch_boolean(keep, OpType.Add) if keep else Manifold()
     if ribs.is_empty():
-        return ribs
-    gap = case_m.translate([0, 0, -SUP_GAP - 0.1]) - case_m          # the air gap under every downward face
-    h = SUP_POST / 2
-    posts = [rect_cs(x - h, y - h, x + h, y + h)
-             for y in np.arange(-LUG_TIP_Y, LUG_TIP_Y + 0.01, SUP_PITCH)
-             for x in np.arange(-24 + (y / SUP_PITCH % 2) * SUP_POST_PITCH / 2, 24.01, SUP_POST_PITCH)]
-    posts = CrossSection.batch_boolean(posts, OpType.Add) ^ ribs.project()
-    posts = Manifold.extrude(posts, Z_CROWN + BOSS_D / 2 - z_bed).translate([0, 0, z_bed]) ^ gap
-    posts = Manifold.batch_boolean([q for q in posts.decompose() if overlap(q, ribs.translate([0, 0, 0.05])) > 0],
-                                   OpType.Add)                       # only posts standing on a rib
-    return ribs + posts
+        return ribs, Manifold()
+    tips = []
+    for i, y in enumerate(ys[::2]):
+        x0 = bb[0] + SUP_INSET + (i % 2) * SUP_TIP_PITCH / 2
+        for x in np.arange(x0, bb[3], SUP_TIP_PITCH):
+            probe = Manifold.cylinder(h + 2, 0.05, 0.05, 8).translate([x, y, z_bed - 1])
+            above, below = probe ^ part_m, probe ^ ribs
+            if above.is_empty() or below.is_empty():
+                continue
+            z_part = above.bounding_box()[2]
+            if z_part > z_top or abs(below.bounding_box()[5] - (z_part - gap)) > 0.05:
+                continue                                                 # no rib right under this point
+            z0 = z_part - gap - SUP_RIB_TOP_H - 0.05                     # on the wide rib
+            tips.append(Manifold.cylinder(z_part + TIP_SINK - z0, SUP_TIP_BASE / 2, tip_d / 2, 24).translate([x, y, z0]))
+    tips = Manifold.batch_boolean(tips, OpType.Add) - part_m.translate([0, 0, TIP_SINK]) if tips else Manifold()
+    return ribs, tips
+
+
+def support_coupon():
+    """Release coupons: a 14 x 14 x 1.2 slab on supports per (gap, tip) in SUP_COUPONS, k+1 notches on one edge.
+    A 2 mm foot along one side stands on the bed, as the case's lug feet do (a slab carried by tips alone warns
+    "floating regions" in Bambu Studio)."""
+    out = []
+    for k, (gap, tip) in enumerate(SUP_COUPONS):
+        x0 = 18.0 * k
+        slab = Manifold.cube([14, 14, 1.2]).translate([x0, 0, LUG_DROP])
+        for j in range(k + 1):
+            slab -= Manifold.cube([1.0, 1.0, 3]).translate([x0 + 2 + 2 * j, -0.01, LUG_DROP - 1])
+        ribs, tips = supports_for(slab, 0.0, LUG_DROP + 1.2, gap, tip)
+        foot = Manifold.cube([2.0, 14, LUG_DROP + 1.2]).translate([x0 - 2.0, 0, 0])
+        out.append(slab + foot + ribs + tips)
+    return Manifold.batch_boolean(out, OpType.Add)
 
 
 # ---------- context (renders / checks only) ----------
@@ -698,12 +751,18 @@ def assembly_checks(M):
     v = overlap(M["crown_in"], M["case"]), overlap(M["crown_in"], M["switch"])
     print(f"  crown pressed {SW_TRAVEL}: vs case {v[0]:.3f}, vs switch {v[1]:.3f} mm3")
     assert max(v) < 0.05
-    # supports: clear of the case, but within SUP_GAP + 0.02 of it
-    if not M["support"].is_empty():
-        lift = overlap(M["support"].translate([0, 0, SUP_GAP + 0.02]), M["case"])
-        print(f"  supports: lifted {SUP_GAP + 0.02} they reach into the case by {lift:.1f} mm3 (contact everywhere); "
-              f"overlap with the case {overlap(M['support'], M['case']):.3f} mm3")
-        assert lift > 1.0 and overlap(M["support"], M["case"]) < 0.05
+    # supports: ribs exactly SUP_GAP below the case (never touching); every tip bonds; small total contact
+    if not M["sup_ribs"].is_empty():
+        near = overlap(M["sup_ribs"].translate([0, 0, SUP_GAP - 0.02]), M["case"])
+        lift = overlap(M["sup_ribs"].translate([0, 0, SUP_GAP + 0.02]), M["case"])
+        tips = M["sup_tips"].decompose()
+        bonded = sum(overlap(t, M["case"].translate([0, 0, -0.01])) > 0 for t in tips)
+        contact = len(tips) * np.pi * SUP_TIP_D ** 2 / 4
+        print(f"  supports: ribs raised {SUP_GAP - 0.02:.2f} -> {near:.3f} mm3 into the case, raised "
+              f"{SUP_GAP + 0.02:.2f} -> {lift:.1f} mm3 (gap {SUP_GAP} everywhere); {len(tips)} tips D{SUP_TIP_D}, "
+              f"{bonded} bonded, contact ~{contact:.0f} mm2 (V2: ~230)")
+        assert near < 0.05 and lift > 1.0, "rib gap is not SUP_GAP"
+        assert bonded == len(tips) and contact < 30, "tips: unbonded, or too much contact"
 
 
 def thin_scan(man, name, layer=0.08, w=0.2):
@@ -883,8 +942,14 @@ def build():
          "crystal": to_manifold(Pos(0, 0, CRYSTAL_BOT) * cry), "pcb": to_manifold(pcb), "switch": to_manifold(sw),
          "crown": to_manifold(crown_assembled(crown)), "crown_in": to_manifold(crown_assembled(crown, SW_TRAVEL)),
          "straps": [to_manifold(s) for s in strap_context()], "mk2": MK2_BODY}
-    M["support"] = supports_for(case_m) if PRO["supports"] else Manifold()
+    if PRO["supports"]:
+        M["sup_ribs"], M["sup_tips"] = supports_for(case_m, CASE_BOT - LUG_DROP, Z_CROWN + BOSS_D / 2)
+    else:
+        M["sup_ribs"], M["sup_tips"] = Manifold(), Manifold()
+    M["support"] = M["sup_ribs"] + M["sup_tips"]
     B = {"case": case_b, "bezel": bez_b, "carrier": car, "crown": crown, "crystal": cry}
+    for k, d in enumerate(SOCKET_LADDER):
+        B[CROWNS[k]] = crown_part(d, notches=k + 1 if len(SOCKET_LADDER) > 1 else 0)
     return M, B
 
 
@@ -892,13 +957,18 @@ def print_parts(M, B):
     """Print-oriented (name, manifold, B-rep for STEP or None)."""
     z_bed = CASE_BOT - LUG_DROP
     case_p = (M["case"] + M["support"]).translate([0, 0, -z_bed])
+    ribs_b, tips_b = supports_for(M["case"], z_bed, Z_CROWN + BOSS_D / 2, *SUP_B)
+    print(f"  case B supports: gap {SUP_B[0]}, {len(tips_b.decompose())} tips D{SUP_B[1]}")
+    case_b = (M["case"] + ribs_b + tips_b).translate([0, 0, -z_bed])
     bez_p = M["bezel"].rotate([180, 0, 0]).translate([0, 0, BEZ_TOP])
-    crown_p = to_manifold(B["crown"]).rotate([180, 0, 0]).translate([0, 0, CAP_L])
     z_c = PCB_TOP - 0.6
     coupon = (M["case"] ^ Manifold.cylinder(CASE_TOP - z_c + 0.01, CASE_R + 0.5, CASE_R + 0.5, SEG)
               .translate([0, 0, z_c])).translate([0, 0, -z_c])
-    return [("case", case_p, B["case"]), ("bezel", bez_p, Pos(0, 0, BEZ_TOP) * (Rot(180, 0, 0) * B["bezel"])),
-            ("carrier", M["carrier"], B["carrier"]), ("crown", crown_p, Pos(0, 0, CAP_L) * (Rot(180, 0, 0) * B["crown"])),
+    crowns = [(n, to_manifold(B[n]).rotate([180, 0, 0]).translate([0, 0, CAP_L]),
+               Pos(0, 0, CAP_L) * (Rot(180, 0, 0) * B[n])) for n in CROWNS]
+    return [("case", case_p, B["case"]), ("case_b", case_b, None), ("bezel", bez_p, Pos(0, 0, BEZ_TOP) * (Rot(180, 0, 0) * B["bezel"])),
+            ("carrier", M["carrier"], B["carrier"])] + crowns + [
+            ("support_coupon", support_coupon(), None),
             ("thread_coupon", coupon, None), ("crystal_dummy", to_manifold(B["crystal"]), B["crystal"])]
 
 

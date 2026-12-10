@@ -1,7 +1,7 @@
-"""Presentation renders of the watch case V2 (screw-on bezel, TS11 side switch, printed crown).
+"""Presentation renders of the watch case (screw-on bezel, TS11 side switch, printed crown); file names follow W.VER.
 
-  renders/assembly_V2.png       numbered assembly steps (crystal -> carrier -> PCB -> bezel -> crown -> straps)
-  renders/assembly_full_V2.png  the assembled watch: hero view on 20 mm straps, side view against the MK II
+  renders/assembly_<VER>.png       numbered assembly steps (crystal -> carrier -> PCB -> bezel -> crown -> straps)
+  renders/assembly_full_<VER>.png  the assembled watch: hero view on 20 mm straps, side view against the MK II
                                 body, and a labelled section through the crown axis
 
 Rasteriser: numpy z-buffer on the manifold meshes, 2x supersampled, flat shaded, back faces culled, outlines where
@@ -261,9 +261,9 @@ def steps(M, straps):
     S.append((img, pr, [], "6  Straps",
               "Drill the bar holes to D1.0 (through the lugs), fit 20 mm\nleather straps on 20 mm spring bars."))
     fig = plt.figure(figsize=(20, 14.2))
-    fig.text(0.02, 0.985, "Watch case MK III V2: assembly", fontsize=26, weight="bold", color="#2b2b2b", va="top")
+    fig.text(0.02, 0.985, f"Watch case MK III {W.VER}: assembly", fontsize=26, weight="bold", color="#2b2b2b", va="top")
     fig.text(0.02, 0.952, "Everything drops in from the top; the screw-on bezel clamps the stack; the crown goes on last. "
-             "Parts: case, bezel, crown, carrier (all PLA), TS11-674-55 switch, 38 x 1.5 crystal, 2 spring bars.",
+             "Parts: case, bezel, crown (pick the snug one of 7 sizes), carrier, all PLA; TS11-674-55 switch, 38 x 1.5 crystal, 2 spring bars.",
              fontsize=13, color="#555", va="top")
     for i, (img, pr, arrows, t, c) in enumerate(S):
         ax = fig.add_axes([0.01 + (i % 3) * 0.33, 0.50 - (i // 3) * 0.47, 0.32, 0.40])
@@ -290,9 +290,9 @@ def full(M, straps):
     hero, _ = raster(asm + straps, glass=[M["crystal"]], azim=-62, elev=30, dist=2.7,
                      frame=[(-26, -48, -24), (28, 48, 14)], size=(1500, 1300), top=0.02)
     fig = plt.figure(figsize=(24, 13))
-    fig.text(0.015, 0.985, "Watch case MK III V2: full assembly", fontsize=28, weight="bold", color="#2b2b2b", va="top")
+    fig.text(0.015, 0.985, f"Watch case MK III {W.VER}: full assembly", fontsize=28, weight="bold", color="#2b2b2b", va="top")
     fig.text(0.015, 0.95, f"D42 x {W.BEZ_TOP - W.CASE_BOT:.1f} mm at the centre, "
-             f"51 mm lug to lug, 20 mm straps. Two full PLA sets (black, silver) to mix and match; shown: black case, silver bezel + crown.",
+             f"51 mm lug to lug, 20 mm straps. PLA; shown: black case, silver V2 bezel + crown.",
              fontsize=14, color="#555", va="top")
     ax = fig.add_axes([0.0, 0.0, 0.55, 0.93]); ax.imshow(hero); ax.set_axis_off()
 
@@ -306,8 +306,8 @@ def full(M, straps):
     for p in silhouette(W.MK2_BODY).to_polygons():
         ax.plot(*np.vstack([p, p[:1]]).T, color="#b13bb1", lw=1.6, ls="--")
     ax.plot([], [], color="#b13bb1", ls="--", label="MK II body (instructibles STL)")
-    ax.fill([], [], fc="#2e2e33", label="V2 case + bezel + crown")
-    ax.fill([], [], fc="#f2cf3a", alpha=0.6, label="break-away supports (as printed)")
+    ax.fill([], [], fc="#2e2e33", label=f"{W.VER} case + bezel + crown")
+    ax.fill([], [], fc="#f2cf3a", alpha=0.6, label="break-away supports (as printed, tip contact only)")
     ax.legend(loc="lower center", fontsize=11, ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.36))
     ax.set_aspect("equal"); ax.set_xlim(-27, 27); ax.set_ylim(-4, 13.5); ax.grid(alpha=0.25)
     ax.set_title("side view from 3 o'clock (12 o'clock right), mm", fontsize=14, loc="left")
