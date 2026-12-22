@@ -340,10 +340,9 @@ def write_stl(man, path):
 
 
 def mk2_file(name):
-    for c in (HERE.parents[2] / "instructibles_archive" / name,                                # copy in the watches repo
-              HERE.parents[1] / "watches" / "wrist_watch" / "instructibles_archive" / name):  # 3Dprints master copy
-        if c.exists():
-            return c
+    c = HERE.parents[2] / "instructibles_archive" / name     # wrist_watch/instructibles_archive
+    if c.exists():
+        return c
     raise FileNotFoundError(name)
 
 
@@ -791,11 +790,10 @@ def write_plate(path, name, parts, colour, width=190.0, gap=6.0):
     """Shelf-pack print-oriented manifolds [(name, Manifold)] into rows <= width, write a Bambu project 3MF
     (one filament, template is PLA: the technician applies the ordered material's profile), then set the
     layer height and wall count."""
-    sys.path[:0] = [str(HERE.parent / "_shared"),                 # 3Dprints master copy
-                    str(HERE.parents[4] / "3Dprints" / "_shared")]  # copy in the watches repo
+    sys.path[:0] = [str(HERE.parents[3] / "_shared")]             # watches/_shared
     try:
         import functools
-        import bambu3mf                                  # shared Bambu project writer (3Dprints/_shared)
+        import bambu3mf                                  # shared Bambu project writer (watches/_shared)
         if not hasattr(bambu3mf._filament_keys, "cache_info"):    # it reads ~1900 profile JSONs per call
             bambu3mf._filament_keys = functools.lru_cache(None)(bambu3mf._filament_keys)
     except ImportError:

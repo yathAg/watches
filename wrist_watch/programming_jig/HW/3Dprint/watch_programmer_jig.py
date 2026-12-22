@@ -555,9 +555,8 @@ def preview(base_m, lid_m, tray_m):
 def write_plate(parts):
     """All print-oriented parts side by side on one plate -> Bambu Studio project 3MF (single filament)."""
     import sys
-    sys.path[:0] = [str(HERE.parent / "_shared"),                 # 3Dprints master copy
-                    str(HERE.parents[4] / "3Dprints" / "_shared")]  # copy in the watches repo
-    import bambu3mf                                  # shared Bambu project writer (3Dprints/_shared)
+    sys.path[:0] = [str(HERE.parents[3] / "_shared")]             # watches/_shared
+    import bambu3mf                                  # shared Bambu project writer (watches/_shared)
     placed, x = [], 0.0
     for name, part in parts:
         m = to_manifold(part)

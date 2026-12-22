@@ -62,9 +62,7 @@ def programmer():
     pads = [cyl(x, y, 0, 2.0, 0.04) for x, y in J.pins]
     items.append((sum(pads[1:], pads[0]), GOLD_C))
     parts = []
-    pos = [p for p in (HERE.parent / "PCB/production/positions.csv",            # copy in the watches repo (HW/3Dprint)
-                       HERE.parents[1] / "watches/wrist_watch/programming_jig/HW/PCB/production/positions.csv")
-           if p.exists()][0]
+    pos = HERE.parent / "PCB/production/positions.csv"       # the programmer PCB next door (HW/PCB)
     with open(pos, encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
             x, y = J.to_jig((float(row["Mid X"]), -float(row["Mid Y"])))

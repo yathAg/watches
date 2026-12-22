@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# Bambu Studio CLI slice output
+result.json
+# arduino-cli build output
+build/
