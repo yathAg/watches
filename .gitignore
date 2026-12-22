@@ -4,3 +4,7 @@ __pycache__/
 result.json
 # arduino-cli build output
 build/
+node_modules/
+test_logic
+test_logic.exe
+*.pdb
