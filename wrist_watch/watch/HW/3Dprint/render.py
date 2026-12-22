@@ -1,4 +1,4 @@
-"""Presentation renders of the watch case (screw-on bezel, TS11 side switch, printed crown); file names follow W.VER.
+"""Presentation renders of the watch case (screw-on bezel, PTS647 side switch, printed crown); file names follow W.VER.
 
   renders/assembly_<VER>.png       numbered assembly steps (crystal -> carrier -> PCB -> bezel -> crown -> straps)
   renders/assembly_full_<VER>.png  the assembled watch: hero view on 20 mm straps, side view against the MK II
@@ -7,7 +7,7 @@
 Rasteriser: numpy z-buffer on the manifold meshes, 2x supersampled, flat shaded, back faces culled, outlines where
 the part changes or the surface creases (> 30 deg); the crystal is drawn as tinted glass over the scene. The watch PCB
 is a stand-in from the gerbers (same layout as ../watch_programmer_jig/render.py): TQFP-32, SOIC-16, LED grid, the
-TS11 under the board and a CR2032.
+PTS647 under the board (estimated position) and a CR2032.
 
     python render.py
 """
@@ -48,7 +48,7 @@ def cyl(x, y, z0, d, h, n=96):
 
 
 def dial():
-    """Watch PCB at its assembled height, LED side up (layout from the gerbers), TS11 + CR2032 underneath."""
+    """Watch PCB at its assembled height, LED side up (layout from the gerbers), PTS647 + CR2032 underneath."""
     zb, zt = W.PCB_BOT, W.PCB_TOP
     leds = [(-2.3, 4.5), (6.9, 4.5), (-2.3, 2.0), (2.3, 2.0), (6.9, 2.0)] + \
            [(x, y) for y in (-0.5, -3.0) for x in (-6.9, -2.3, 2.3, 6.9)]
@@ -106,7 +106,7 @@ def box_blur(a, r):
 
 def tris_of(items):
     T, C, P = [], [], []
-    for pid, (m, c) in enumerate(items):
+    for pid, (m, c, *_) in enumerate(items):
         mesh = m.to_mesh()
         v = np.asarray(mesh.vert_properties)[:, :3].astype(float)
         t = v[np.asarray(mesh.tri_verts)]
@@ -115,7 +115,9 @@ def tris_of(items):
 
 
 def raster(items, glass=(), azim=-60, elev=30, dist=3.4, frame=None, size=(1800, 1250), top=0.05, ss=2, shadow=True):
-    """-> (RGB image, proj(points) -> pixel xy). items: [(Manifold, colour)]; glass: [Manifold] drawn tinted."""
+    """-> (RGB image, proj(points) -> pixel xy). items: [(Manifold, colour)] or (Manifold, colour, True) for a
+    part built from thin slabs (the case): it is shaded with normals taken from the smoothed depth buffer, so the
+    slab steps read as the slope they stand for. glass: [Manifold] drawn tinted."""
     T, C, P = tris_of(items)
     pts = T.reshape(-1, 3) if frame is None else np.array(frame, float)
     centre = (pts.min(0) + pts.max(0)) / 2
@@ -172,6 +174,35 @@ def raster(items, glass=(), azim=-60, elev=30, dist=3.4, frame=None, size=(1800,
         img[sy, sx][m] = shade[k]; ids[sy, sx][m] = P[k]; nb[sy, sx][m] = n[k]
     scan(T, paint)
 
+    soft = [pid for pid, it in enumerate(items) if len(it) > 2 and it[2]]
+    if soft:                                             # slab-built parts: normals from the smoothed depth
+        sm = np.isin(ids, soft)
+        yy, xx = np.mgrid[0:H2, 0:W2]
+        z = np.where(sm, 1.0 / np.maximum(zbuf, 1e-9), 0.0)
+        pv = np.stack([((xx + 0.5 - W2 / 2) / s + uc) * z, ((H2 * (top + 0.97) / 2 - yy - 0.5) / s + vc) * z, z], -1)
+        blur = lambda a: box_blur(box_blur(a, 4), 4)
+        wb = blur(sm.astype(float))
+        pb = np.stack([blur(pv[..., i]) for i in range(3)], -1) / np.maximum(wb, 1e-6)[..., None]
+        good = sm & (wb > 0.6) & (np.abs(pb[..., 2] - z) < 0.3)          # not across a depth jump
+        gx, gy = np.zeros_like(pb), np.zeros_like(pb)
+        gx[:, 1:-1] = pb[:, 2:] - pb[:, :-2]
+        gy[1:-1] = pb[2:] - pb[:-2]
+        good[:, 1:-1] &= good[:, 2:] & good[:, :-2]
+        good[1:-1] &= good[2:] & good[:-2]
+        nv = np.cross(gx[good], gy[good])
+        nv /= np.linalg.norm(nv, axis=1)[:, None] + 1e-12
+        nv[(nv * pb[good]).sum(1) > 0] *= -1                             # toward the camera
+        nw = nv[:, :1] * right + nv[:, 1:2] * up + nv[:, 2:] * fwd
+        vw = -(pb[good][:, :1] * right + pb[good][:, 1:2] * up + pb[good][:, 2:] * fwd)
+        vw /= np.linalg.norm(vw, axis=1)[:, None]
+        col = np.array([items[i][1] for i in ids[good]], float)
+        lam_s = 0.36 + 0.55 * np.clip(nw @ key, 0, 1) + 0.20 * np.clip(nw @ fill, 0, 1)
+        hs = key[None, :] + vw
+        hs /= np.linalg.norm(hs, axis=1)[:, None]
+        img[good] = np.clip(col * lam_s[:, None] + 0.25 * np.clip((nw * hs).sum(1), 0, 1)[:, None] ** 40, 0, 1)
+        nb[good] = nw
+        nb[sm & ~good] = 0                                               # no crease lines on the raw slab steps
+
     grad = np.linspace(0, 1, H2)[:, None, None]
     bg = BG_TOP * (1 - grad) + BG_BOT * grad
     mask = (ids >= 0).astype(float)
@@ -184,6 +215,7 @@ def raster(items, glass=(), azim=-60, elev=30, dist=3.4, frame=None, size=(1800,
     out = np.where(mask[:, :, None] > 0, img, bg)
     e = np.zeros((H2, W2), bool)
     fg = ids >= 0
+    fg &= np.abs(nb).sum(-1) > 0
     e[:, :-1] |= (ids[:, :-1] != ids[:, 1:]) | (fg[:, :-1] & fg[:, 1:] & ((nb[:, :-1] * nb[:, 1:]).sum(-1) < 0.86))
     e[:-1, :] |= (ids[:-1, :] != ids[1:, :]) | (fg[:-1, :] & fg[1:, :] & ((nb[:-1, :] * nb[1:, :]).sum(-1) < 0.86))
     e[:, 1:] |= e[:, :-1].copy()
@@ -219,13 +251,13 @@ def raster(items, glass=(), azim=-60, elev=30, dist=3.4, frame=None, size=(1800,
 
 # ---------- sheets ----------
 def steps(M, straps):
-    body = [(M["case"], CASE_C)]
+    body = [(M["case"], CASE_C, True)]
     car = [(M["carrier"], CARRIER_C)]
     bez = [(M["bezel"], BEZEL_C)]
     cry = M["crystal"]
     crown = [(M["crown"], CROWN_C)]
     D = dial()
-    lift = lambda items, dz: [(m.translate([0, 0, dz]), c) for m, c in items]
+    lift = lambda items, dz: [(m.translate([0, 0, dz]), c, *r) for m, c, *r in items]
     frame = [(-28, -28, -4), (30, 28, 34)]
     kw = dict(azim=-58, elev=28, dist=3.0, frame=frame, size=(1000, 760), shadow=False)
     S = []
@@ -240,21 +272,22 @@ def steps(M, straps):
               "2  Carrier into the case",
               "Key at 9 o'clock into the slot opposite the crown hole.\nThe 4 leaf springs face up."))
     # 3 PCB in
-    img, pr = raster(body + car + lift(D, 14), **kw)
-    S.append((img, pr, [((0, 0, 30), (0, 0, 22))],
+    tilted = [(m.rotate([0, 12, 0]).translate([-1.5, 0, 11]), c) for m, c in D]   # 9 o'clock side up, button low
+    img, pr = raster(body + car + tilted, **kw)
+    S.append((img, pr, [((6, 0, 27), (12, 0, 19))],
               "3  Watch PCB in, LEDs up",
-              "Switch (soldered on the back) toward the crown hole at 3 o'clock;\nit drops straight down: the stem stays inside the bore."))
+              "Tilt it, 9 o'clock side up, and feed the switch button into the hole\nat 3 o'clock; then lower the board into the carrier."))
     # 4 bezel on
     img, pr = raster(body + car + D + lift(bez, 9), glass=[cry.translate([0, 0, 9])], **kw)
     S.append((img, pr, [((0, -24, 21), (-17, -17, 21))],
               "4  Screw the bezel on",
-              "Clockwise, about 2 turns, until it seats on the case:\nflush joint, PCB clamped by the lip. Hand tight."))
+              "Clockwise, about 2 turns, until it stops on the 45 deg seat:\nthe lip clamps the PCB. Hand tight."))
     # 5 crown
     asm = body + car + D + bez
     img, pr = raster(asm + [(m.translate([9, 0, 0]), c) for m, c in crown], glass=[cry], **kw)
     S.append((img, pr, [((W.CAP_R0 + 13, W.SW_Y, W.Z_CROWN), (W.CAP_R0 + 4, W.SW_Y, W.Z_CROWN))],
               "5  Push the crown on",
-              "Optional drop of CA in the socket. Press until the cap stops\non the boss (the switch clicks), let go: it springs back 0.25."))
+              "Optional drop of CA in the socket. Press until the cap stops\nin the recess (the switch clicks), let go: it springs back 0.25."))
     # 6 straps
     img, pr = raster(asm + crown + straps, glass=[cry], azim=-58, elev=28, dist=3.0,
                      frame=[(-28, -60, -30), (30, 60, 14)], size=(1000, 760), shadow=False)
@@ -262,8 +295,8 @@ def steps(M, straps):
               "Drill the bar holes to D1.0 (through the lugs), fit 20 mm\nleather straps on 20 mm spring bars."))
     fig = plt.figure(figsize=(20, 14.2))
     fig.text(0.02, 0.985, f"Watch case MK III {W.VER}: assembly", fontsize=26, weight="bold", color="#2b2b2b", va="top")
-    fig.text(0.02, 0.952, "Everything drops in from the top; the screw-on bezel clamps the stack; the crown goes on last. "
-             "Parts: case, bezel, crown (pick the snug one of 7 sizes), carrier, all PLA; TS11-674-55 switch, 38 x 1.5 crystal, 2 spring bars.",
+    fig.text(0.02, 0.952, "Everything goes in from the top; the screw-on bezel clamps the stack; the crown goes on last. "
+             f"Parts: case, bezel, crown (pick the snug one of {len(W.SOCKET_LADDER)} sizes), carrier, all PLA; PTS647 switch (fitted), 38 x 1.5 crystal, 2 spring bars.",
              fontsize=13, color="#555", va="top")
     for i, (img, pr, arrows, t, c) in enumerate(S):
         ax = fig.add_axes([0.01 + (i % 3) * 0.33, 0.50 - (i // 3) * 0.47, 0.32, 0.40])
@@ -286,30 +319,27 @@ def silhouette(m):
 
 def full(M, straps):
     D = dial()
-    asm = [(M["case"], CASE_C), (M["bezel"], BEZEL_C), (M["crown"], CROWN_C), (M["carrier"], CARRIER_C)] + D
+    asm = [(M["case"], CASE_C, True), (M["bezel"], BEZEL_C), (M["crown"], CROWN_C), (M["carrier"], CARRIER_C)] + D
     hero, _ = raster(asm + straps, glass=[M["crystal"]], azim=-62, elev=30, dist=2.7,
                      frame=[(-26, -48, -24), (28, 48, 14)], size=(1500, 1300), top=0.02)
     fig = plt.figure(figsize=(24, 13))
     fig.text(0.015, 0.985, f"Watch case MK III {W.VER}: full assembly", fontsize=28, weight="bold", color="#2b2b2b", va="top")
     fig.text(0.015, 0.95, f"D42 x {W.BEZ_TOP - W.CASE_BOT:.1f} mm at the centre, "
-             f"51 mm lug to lug, 20 mm straps. PLA; shown: black case, silver V2 bezel + crown.",
+             f"51 mm lug to lug, 20 mm straps. PLA; shown: black case, silver bezel + crown. Prints without supports.",
              fontsize=14, color="#555", va="top")
     ax = fig.add_axes([0.0, 0.0, 0.55, 0.93]); ax.imshow(hero); ax.set_axis_off()
 
     # side view vs MK II
     ax = fig.add_axes([0.575, 0.66, 0.41, 0.24])
     body = Manifold.batch_boolean([M["case"], M["bezel"], M["crown"]], W.OpType.Add)
-    for cs, kw in ((silhouette(body), dict(fc="#2e2e33", ec="#111", lw=1.0)),
-                   (silhouette(M["support"]), dict(fc="#f2cf3a", ec="#a88a12", lw=0.6, alpha=0.6))):
-        for p in cs.to_polygons():
-            ax.fill(*np.vstack([p, p[:1]]).T, **kw)
+    for p in silhouette(body).to_polygons():
+        ax.fill(*np.vstack([p, p[:1]]).T, fc="#2e2e33", ec="#111", lw=1.0)
     for p in silhouette(W.MK2_BODY).to_polygons():
         ax.plot(*np.vstack([p, p[:1]]).T, color="#b13bb1", lw=1.6, ls="--")
     ax.plot([], [], color="#b13bb1", ls="--", label="MK II body (instructibles STL)")
     ax.fill([], [], fc="#2e2e33", label=f"{W.VER} case + bezel + crown")
-    ax.fill([], [], fc="#f2cf3a", alpha=0.6, label="break-away supports (as printed, tip contact only)")
-    ax.legend(loc="lower center", fontsize=11, ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.36))
-    ax.set_aspect("equal"); ax.set_xlim(-27, 27); ax.set_ylim(-4, 13.5); ax.grid(alpha=0.25)
+    ax.legend(loc="lower center", fontsize=11, ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.36))
+    ax.set_aspect("equal"); ax.set_xlim(-27, 27); ax.set_ylim(-4, 12); ax.grid(alpha=0.25)
     ax.set_title("side view from 3 o'clock (12 o'clock right), mm", fontsize=14, loc="left")
 
     # labelled section through the crown axis
@@ -321,22 +351,22 @@ def full(M, straps):
     for _, m, c in parts:
         for p in cutm(m).slice(0.0).to_polygons():
             ax.fill(*np.vstack([p, p[:1]]).T, fc=c, ec="#222", lw=0.6)
-    labels = [("crystal 38 x 1.5, glued", (-6, 11.3), (-17, 14.6), "left"),
-              ("lip clamps the PCB rim", (17.3, 8.4), (2, 14.6), "left"),
-              ("case (black PLA)", (-20.2, 9.0), (-37, 11.0), "left"),
-              ("watch PCB, LEDs up", (-12, 7.3), (-37, 8.2), "left"),
-              ("carrier: seat,\nleaf springs, key at 9", (-19.6, 3.5), (-37, 4.2), "left"),
-              ("CR2032", (-3, 4.5), (-37, 0.6), "left"),
-              ("TS11 switch (on the PCB back)", (14.5, 1.0), (-3, -4.6), "left"),
-              ("bezel: 45 deg bevel,\nsmooth flank", (20.6, 11.7), (25.5, 14.4), "left"),
-              ("thread P1.0, 2 turns", (19.4, 9.3), (25.5, 11.4), "left"),
-              ("flush joint", (21.0, 10.3), (25.5, 9.6), "left"),
-              ("boss = crown stop", (21.25, 5.7), (25.5, 7.2), "left"),
-              ("crown: sleeve press-fit\non the switch stem", (23.5, 1.0), (25.5, -3.6), "left")]
+    labels = [("crystal 38 x 1.5, glued", (-6, 9.6), (-17, 13.0), "left"),
+              ("lip clamps the PCB rim", (17.3, 6.8), (2, 13.0), "left"),
+              ("case (black PLA)", (-20.2, 7.0), (-37, 9.6), "left"),
+              ("watch PCB, LEDs up", (-12, 5.6), (-37, 6.9), "left"),
+              ("carrier: seat,\nleaf springs, key at 9", (-18.4, 3.0), (-37, 3.6), "left"),
+              ("CR2032", (-3, 2.8), (-37, 0.2), "left"),
+              ("PTS647 switch (on the PCB back)", (15.5, 1.5), (-3, -4.6), "left"),
+              ("bezel: sloped top,\nnarrower than the case", (20.0, 10.1), (24.5, 13.4), "left"),
+              (f"thread P1.0, {(W.TH_Z1 - W.TH_Z0) / W.TH_P:.1f} turns", (19.3, 7.6), (24.5, 10.8), "left"),
+              ("45 deg seat", (20.0, 9.1), (24.5, 9.0), "left"),
+              ("dished recess = crown stop", (20.6, 5.9), (24.5, 7.2), "left"),
+              ("crown: sleeve press-fit\non the switch button", (22.4, 1.0), (24.5, -3.6), "left")]
     for t, xy, txt, ha in labels:
         ax.annotate(t, xy, txt, fontsize=12, color="#222", ha=ha, va="center",
                     arrowprops=dict(arrowstyle="-", color="#666", lw=0.8, shrinkA=3, shrinkB=1))
-    ax.set_aspect("equal"); ax.set_xlim(-38, 39); ax.set_ylim(-6, 16.5); ax.set_yticks([]); ax.set_xticks([])
+    ax.set_aspect("equal"); ax.set_xlim(-38, 46); ax.set_ylim(-6, 15); ax.set_yticks([]); ax.set_xticks([])
     for sp in ax.spines.values():
         sp.set_visible(False)
     ax.set_title("section through the crown axis (3 o'clock right), mm", fontsize=14, loc="left")
