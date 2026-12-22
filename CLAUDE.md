@@ -202,9 +202,28 @@ a print failure, a slicer quirk), so future designs build on it.
     holes at 0.2 mm were 0.4 under. Don't carry undersize allowances across layer heights; print a ladder.
   - **Stringing:** 12 tick slots through a 45 deg cone split every layer into islands and strung. Keep inner cones whole.
   - **Chrome `file_upload`:** it only accepts files in folders shared with the session.
+  - **V3 print results (2026-12-22) -> V4 (designed, not printed):** the tip supports released but left a bad back, so
+    V4 has no supports: flat lug undersides, everything on the bed. The bezel "strings" were its flat crystal seat,
+    one whole layer laid over air because it printed top-face down; V4 prints it the right way up, with the flange
+    underside as a 45 deg cone that is also the seat.
+  - **Overhang scan before ordering:** per layer, `cs - below.offset(layer + 0.03)` is what prints over air (past
+    45 deg). The V3 bezel scores 88 mm2 in one layer, V4 parts under 0.4 mm3 in all. Run it next to the thin-feature
+    scan (`overhang_scan` in `watch_case.py`).
+  - **Curved forms as a slab stack:** make one 2D outline per layer (flank-radius circle + lug plans, a closing
+    offset for the blends) and union the extruded slabs. Use a binary-fraction thickness (5/64 mm) so the faces
+    meet exactly: 130 slabs union to one clean solid in about a second. There is no STEP of such a part, and a
+    flat-shaded render shows the steps: shade it from normals of the smoothed depth buffer (`render.py`).
+  - **PLA + PETG interface coupon:** its two lessons (faces between filaments on layer boundaries; a PETG profile
+    in slot 2) are in the `multicolor-print` skill.
+  - **A part that must tilt in:** search for the path in the model (best-first over tilt and two offsets, coarse
+    obstacle meshes) instead of assuming it (`tilt_in_check`). Unmodelled parts (the battery holder) stay a risk.
+  - **Dimensions taken from a photo or a datasheet are marked ESTIMATED** in the script and listed in the README
+    under "Measure before printing"; nothing is ordered until they are measured.
 - watch_programmer_jig: Ø1.9 vertical guide holes took Ø1.5 pogo-pin barrels only with pressure (small
   vertical holes print ~0.4 undersize at 0.2 mm layers); base V3 uses Ø2.0 plus a Ø2.8 flange pocket
   that leaves room for solder.
+  Base V4 (new side switch, not printed): before lengthening a slot, check what lies under it. The H4 tray peg
+  sits right under the new button, so the slot floor stays above the peg socket.
 - so101_setup: official add-on mounts that REPLACE a stock part (the D405 mount is a whole fixed jaw) clash with
   other replacements (TPU gripper); a collar between the servo horn and the part kept both. Check sweep clearance
   of anything that rotates with a joint against the URDF meshes (`so101_setup/so101_model.py` in 3Dprints). Hollow poles: a

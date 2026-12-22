@@ -44,11 +44,12 @@ In the Arduino IDE instead: board settings as in the sketch header, libraries fr
 ## The printed jig and the new side switch
 Jig base V3 was cut for the old TS11 switch. With the C&K PTS647 now on the watch:
 - its button reaches about r 21.2 mm (estimate), and the slot in base V3 ends at r 19.05. **Cut the slot
-  about 2.5 mm further out** (knife or file; it is open at the top) or the board will not sit down;
+  about 2.5 mm further out** (knife or file; it is open at the top) or the board will not sit down. One of
+  the tray's two pegs is right under the button: cut down until its top shows, and leave the outer wall;
 - the pocket is 8.2 mm wide for a 4.5 mm switch, so it no longer fixes the rotation: turn the board until the
   six serial pads sit over the pins before locking the lid.
 
-Base V4 (`../HW/3Dprint/`) fits the new switch.
+Base V4 (`../HW/3Dprint/`, not printed yet, switch dimensions estimated) has the longer slot.
 
 ## Upload
 1. Battery in the watch. Put it in the jig, LEDs up, and lock the lid (`../HW/3Dprint/README.md`, "Use").
