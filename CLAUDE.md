@@ -42,6 +42,8 @@ each design change.
 Designs are printed on FDM printers at Purdue BoilerMAKER Labs (order form details are in memory:
 material, colour and copies are always asked of the user). Assume a 0.4 mm nozzle; the watch case is ordered
 at 0.08 mm layers, the jig at 0.2 mm. PLA unless told otherwise.
+**Final watch case, bezel and crown cap: JLC3DP, SLM Aluminum 6061, matte anodized** (user, 2026-12-22), after the PLA
+version is final. Every change to those parts must also pass `watch_case.py --process slm` (walls, tolerance ladder).
 **File cleanup:** when a part exists as both `.3mf` and `.stl`, the 3MF is the one to keep (it holds the
 slicer plate/settings); the STL is the duplicate. Never delete a 3MF in favour of an STL.
 **Versions:** every exported file is named `<part>_V<n>.<ext>`. When a part is revised, bump `n` in the
@@ -219,6 +221,20 @@ a print failure, a slicer quirk), so future designs build on it.
     obstacle meshes) instead of assuming it (`tilt_in_check`). Unmodelled parts (the battery holder) stay a risk.
   - **Dimensions taken from a photo or a datasheet are marked ESTIMATED** in the script and listed in the README
     under "Measure before printing"; nothing is ordered until they are measured.
+  - **V5, one shape for PLA and SLM 6061 (2026-12-23, not printed):** JLC3DP's limits (walls 1.5, local 0.8, +-0.3 per
+    diameter, openings up to -0.5, holes >= 1.5, detail >= 1.0) decide the shape, not only the clearances. A
+    `PROCESS` switch that changes clearances alone would have shipped V4's 0.4 mm bezel neck and a thread whose
+    whole overlap (0.2) was smaller than the tolerance.
+  - **Thread for +-0.3 mm:** one clearance cannot cover it. Order a ladder of the small part (three bezels) and check in
+    the model that one of them both turns and holds at every error. Quote thread contact in mm2 (overlap x
+    circumference x share of the ring at full depth): the 45 deg run-in eats most of a short thread.
+  - **Bezel budget:** with a thread below the crystal and a 45 deg flange, height left for the thread = case r - crystal r
+    - 2.25 + gap above the PCB - 1.41 x neck. A 36 crystal instead of 38 bought it without a bigger watch.
+  - **Wall check on sections:** cut round parts radially and lugs squarely (a radial cut grazes a lug and reads as thin),
+    leave out what a plain corner loses, and list the accepted local spots so anything new fails.
+  - **Metal next to a PCB:** check the copper layers, not only the pads. The pour reaches r 17.35 of 17.6 on both faces.
+  - **Slab-stack surfaces for metal:** 0.08 steps show on anodized parts; use 5/256 slabs (21 MB STL). Give the metal files
+    other names than the PLA ones: they look the same.
 - watch_programmer_jig: Ø1.9 vertical guide holes took Ø1.5 pogo-pin barrels only with pressure (small
   vertical holes print ~0.4 undersize at 0.2 mm layers); base V3 uses Ø2.0 plus a Ø2.8 flange pocket
   that leaves room for solder.

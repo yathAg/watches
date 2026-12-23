@@ -1,138 +1,133 @@
-# Watch case MK III V4 (screw-on bezel, push-switch crown, no supports)
+# Watch case MK III V5 (one shape: PLA prototype, then SLM aluminum)
 
-This redesigns the MK II case (`Watch_*_MK_II.stl` in `wrist_watch/instructibles_archive/`, by Sverd Industries). It is one top-loading case with a screw-on bezel, a printed crown on a side push switch, and no screws.
+This redesigns the MK II case (`Watch_*_MK_II.stl` in `wrist_watch/instructibles_archive/`, by Sverd Industries). It is one top-loading case with a screw-on bezel, a crown on a side push switch, and no screws.
 
-**V4 has not been printed, and its switch dimensions are estimates.** Read "Measure before printing" first.
+**The final case, bezel and crown cap will be ordered from JLC3DP in SLM Aluminum 6061, matte anodized** (user, 2026-12-22), once the PLA fits are right. V5 is one shape for both: `watch_case.py` makes the PLA set, `watch_case.py --process slm` the metal set. Only clearances and surface fineness differ.
 
-![Full assembly](renders/assembly_full_V4.png)
+**V5 has not been printed, in PLA or metal, and its switch dimensions are estimates.** Read "Measure before printing" first.
 
-## V3 print results (2026-12-22) and what V4 changes
+![Full assembly](renders/assembly_full_V5.png)
 
-| V3 result (user) | V4 change |
-|---|---|
-| The side switch was replaced by a C&K PTS647 standing on edge under the PCB. | The switch pocket, crown axis and wall hole are redrawn for it. The button reaches past the bore, so the PCB goes in tilted, button first. |
-| Too thick. | 11.4 mm at the centre (V3: 13.3, MK II body: 11.6). The PTS647 hangs 4.5 mm under the PCB, the TS11 hung 6.0. The floor is 1.0 mm (V3: 1.2). |
-| Not curvy or elegant next to a Seiko. | Lower flank is a bowl, the top of the flank is a rounded shoulder, the bezel is narrower than the case with a sloped top, and the lug tops sweep down to thin tips with a facet along the outer edge. |
-| The break-away supports released, but left a terrible finish on the back. | No supports. The lug undersides are flat and level with the back, so the whole underside prints on the bed. The bowl leaves the bed at 45° or steeper. |
-| The bezel still strings. | Cause found: V3 printed top-face down, so its flat 0.7 mm crystal seat was a whole layer (88 mm²) laid over air. V4 prints the right way up; every outward step is a 45° cone. |
-| The carrier has a lot of play. | 0.05 mm per side in the bore (V3: 0.2) and 0.15 around the PCB (V3: 0.2). It is still a split ring, so squeeze it in. The window is narrower (4.8 mm, V3: 6.2). Its design is otherwise unchanged (low priority). |
-| The 1-notch crown (socket Ø2.4) is slightly loose on the new switch. The sleeve and its hole can be thinner. | Ladder of 6 crowns from Ø2.4 down to Ø1.9. Sleeve Ø3.8 in a Ø4.4 hole (V3: 5.2 in 5.7). Cap Ø6.0 (V3: 7.6), sitting in a dished recess, 2.05 mm proud of the flank (V3: 3.25). |
-| "PETG + PLA print?" for the supports. | A small two-material coupon tests it (see below). The case itself does not need it. |
+## What V5 changes
 
-Older versions are in `archive/V1/` … `archive/V3/`, each with its script and exports.
+V4 was drawn for PLA only and was never printed. It would not have worked in metal.
+
+| | V4 | V5 | Why |
+|---|---|---|---|
+| Crystal | 38 × 1.5 | **36 × 1.0** (user) | Makes room for metal walls and a coarser thread without a bigger watch. |
+| Size | Ø42 × 11.4 | Ø42 × 11.4 | |
+| Floor | 1.0 | 1.5 (1.2 under the switch) | JLC3DP: walls over 1.5. |
+| Bezel's thinnest spot | 0.4 | 1.0 | Between the crystal recess and the flange underside. |
+| Thread | P1.0, 0.45 deep, 1 start | P1.5, 0.65 deep, 2 starts | A ±0.3 mm joint could have lost all of V4's 0.2 overlap. Two starts pull on opposite sides. |
+| Spring-bar holes | Ø1.1, drill them | Ø1.5, used as printed | User: hand tools only. The bar sits 0.4 further in, so 1.1 of metal is left at the lug tip. |
+| Crown | one piece, Ø6.0 | Ø7.2 cap + glued-in PLA sleeve | SLM holes are ±0.5, no good for a press fit. The sleeve keeps the fit in cheap PLA. |
+| Bezel on the PCB | direct | on a 0.28 PLA ring | The PCB has copper under solder mask out to r 17.35 on both faces. |
+| Case shoulder | 0.25 | 0.5 | Rounder, in the room the narrower bezel leaves. |
+
+Unchanged: flat lugs, bowl-shaped flank, no supports in PLA, the 45° bezel seat, the PCB tilting in. Older versions are in `archive/V1/` … `archive/V4/`, each with its script and exports.
 
 ## Measure before printing
 
-The user asked (2026-12-22) to design on best estimates and measure later. These constants in `watch_case.py` are marked ESTIMATED. Measure them with calipers, set them, and run the script again before ordering.
+These constants in `watch_case.py` are marked ESTIMATED. Measure them with calipers, set them, and run both processes again before ordering.
 
 | What to measure | Constant | Estimate | Why it matters |
 |---|---|---|---|
-| Button diameter | `SW_STEM_D` | 2.3 | Picks the crown socket. The ladder covers Ø1.9–2.4. |
-| How far the button tip passes the PCB edge | `SW_TIP_R` (tip radius = 17.6 + overhang) | 21.2 (3.6 past the edge) | Crown position. The socket has 0.8 mm spare depth; a shorter button only loses grip length. A photo gave 21.2, the datasheet 20.35. |
-| How far the switch body hangs below the PCB | `SW_H` | 4.5 | Floor clearance is 0.3, plus a 0.4 pocket in the floor under the switch. |
-| Button axis below the PCB | `SW_STEM_Z` | 2.25 | Height of the crown hole. The Ø4.4 hole gives ±0.3 around the Ø3.8 sleeve. |
-| How far the battery holder hangs below the PCB | `PCB_BOT` | 4.8 available | Same room as MK II (4.7), which is proven. |
-| Tallest part on the LED side | `GAP_ABOVE_PCB` | 2.5 available | Same as MK II. If the tallest part is under about 1.5, this can drop to 2.0. |
-| Play of the V3 carrier in the V3 case, and of the PCB in the carrier | `CARRIER_CLR`, `SLEEVE_IN` | 0.05, PCB_R + 0.15 | V4 tightens both by guess. |
+| Button diameter | `SW_STEM_D` | 2.3 | Picks the crown sleeve. The ladder covers Ø1.9–2.4. |
+| How far the button tip passes the PCB edge | `SW_TIP_R` (tip radius = 17.6 + overhang) | 21.2 (3.6 past the edge) | Crown position. The socket has 0.8 mm spare depth. A photo gave 21.2, the datasheet 20.35. |
+| How far the switch body hangs below the PCB | `SW_H` | 4.5 | Floor clearance is 0.3, plus a 0.3 pocket under the switch. |
+| Button axis below the PCB | `SW_STEM_Z` | 2.25 | Height of the crown hole (0.55 around the sleeve). |
+| How far the battery holder hangs below the PCB | `PCB_BOT` | 4.8 available | Same room as MK II (4.7). In a metal case it must not touch the floor. |
+| Tallest part on the LED side | `GAP_ABOVE_PCB` | 2.5 available | If it is under about 1.5, this can shrink and the watch gets thinner, but the thread loses the same height. |
+| Play of the V3 carrier in the V3 case | `CARRIER_CLR` | 0.05 | A guess at "no play". |
+| The 36 × 1.0 crystal, once bought | `CRYSTAL_D`, `CRYSTAL_T` | 36.0, 1.0 | The recess has 0.15 (PLA) or 0.25 (metal) per side. |
 
 ## Parts
 
-The parametric source is `watch_case.py` (build123d + manifold3d); `render.py` makes the two assembly images. `print/` holds the print-ready files (already oriented), `cad/` the STEP files, `renders/` the PNGs, `ref/` the fit photos.
+`print/` holds the PLA files (already oriented), `print/jlc/` the metal files, `cad/` STEP files, `renders/` the PNGs, `ref/` the fit photos.
 
-| Part | File | What it does |
-|---|---|---|
-| Case | `case_V4` | Round body with a bowl-shaped lower flank and a rounded shoulder. Flat lugs with swept, faceted tops and R3 blends into the body at every height. Female thread (P1.0) and a 45° conical seat in the top of the bore. Crown hole and dished recess at 3 o'clock, carrier key slot at 9. |
-| Bezel | `bezel_V4` | Screws on clockwise and stops on the 45° seat. Flank r 20.3 against the case's 21.0; the case rim stands 0.1 mm above the joint. Top slopes up 0.5 mm to a 0.4 mm land around the crystal. The crystal is glued into the top recess. Inside, a 45° cone runs from the crystal seat down to the lip that clamps the PCB rim. |
-| Carrier | `carrier_V4` | Holds and centres the PCB, keyed so it cannot turn. Its ledge follows MK II's proven component keep-out, and 4 leaf springs push the PCB up against the bezel lip. Split ring. PLA; if the PCB rattles after weeks of wear (the leaves crept), reprint it in PETG. |
-| Crowns | `crown_s2p4_V4` … `crown_s1p9_V4` | Ø6.0 cap with 12 flutes. Its Ø3.8 sleeve goes through the wall and press-fits on the switch button. One crown per socket size, marked by notches in the sleeve end (hidden inside the case). |
-| Thread coupon | `thread_coupon_V4` | The top 3.8 mm of the case: thread and seat. STL only. Print it with a bezel to test the screw fit without printing a case. |
-| Interface coupon | `interface_coupon_V4.3mf` | PLA + PETG release-layer test (see below). |
-| Crystal dummy | `crystal_dummy_V4` | 38 × 1.5 disc for fit tests. Not on any plate. |
+| Part | PLA file | Metal file | What it does |
+|---|---|---|---|
+| Case | `case_V5` | `case_metal_V5` | Round body, flat lugs, female thread, 45° seat, crown hole and recess at 3 o'clock, carrier key slot at 9. |
+| Bezel | `bezel_V5` | `bezel_c0p05_metal_V5`, `bezel_c0p28_metal_V5`, `bezel_c0p52_metal_V5` | Screws on clockwise, about half a turn, and stops on the seat. Holds the crystal and clamps the PCB. |
+| Crown cap | `crown_cap_V5` | `crown_cap_metal_V5` | Ø7.2 × 2.95 with 9 flutes and a pocket for the sleeve. |
+| Crown sleeves | `crown_sleeves_V5` | always PLA | Six Ø3.7 tubes on one 0.2 mm sheet (cut them off with a knife). Sockets Ø2.4, 2.3, 2.2, 2.1, 2.0, 1.9, marked by 1 to 6 notches in the end. |
+| Insulating ring | `ring_t0p28_V5`, `ring_t0p44_V5`, `ring_t0p60_V5` | always PLA | Lies on the PCB rim under the bezel lip. Use 0.28; go thicker if the PCB is loose. Print it in black: its edge shows. |
+| Carrier | `carrier_V5` | always PLA | Holds, centres and insulates the PCB. Split ring with 4 leaf springs, keyed at 9 o'clock. |
+| Thread coupon | `thread_coupon_V5` | | The top of the case, to test a bezel without printing a case. Not on a plate. |
+| Interface coupon | `interface_coupon_V5.3mf` | | PLA + PETG release-layer test (see below). |
+| Crystal dummy | `crystal_dummy_V5` | | 36 × 1.0 disc for fit tests. Not on a plate. |
 
-| Crown | Socket Ø | Notches |
-|---|---|---|
-| `crown_s2p4` | 2.4 (the V3 crown that was slightly loose) | 1 |
-| `crown_s2p3` | 2.3 | 2 |
-| `crown_s2p2` | 2.2 | 3 |
-| `crown_s2p1` | 2.1 | 4 |
-| `crown_s2p0` | 2.0 | 5 |
-| `crown_s1p9` | 1.9 | 6 |
+STEP files: the bezel's is without the thread, and there is none of the case (its outer form is a stack of thin slabs, which exists only as a mesh). JLC3DP takes STL.
 
-The plates are Bambu Studio projects at 0.08 mm layers (finest), 3 walls and the Arachne wall generator. Weights and times come from a Bambu Studio CLI slice. Neither plate gives a slicer warning.
+## PLA prototype
+
+Bambu Studio projects at 0.08 mm layers, 3 walls, Arachne, no supports. Figures come from a Bambu Studio CLI slice; neither plate gives a warning. Nothing has been ordered. `python watch_case.py --plates` re-plates from the exported STLs.
 
 | Order | Plate | Parts | Sliced |
 |---|---|---|---|
-| PLA, black | `watch_case_black_V4.3mf` | case, bezel, carrier, 6 crowns | 8.5 g, about 61 min |
-| PLA + PETG | `interface_coupon_V4.3mf` | bar and block (slot 1, PLA), sheet (slot 2, PETG) | 3.5 g PLA + 2.6 g PETG (mostly purge), about 47 min, 20 filament changes |
+| PLA, black | `watch_case_black_V5.3mf` | case, bezel, carrier, crown cap, 6 sleeves, 3 rings | 9.3 g, about 60 min |
+| PLA + PETG | `interface_coupon_V5.3mf` | bar and block (PLA), sheet (PETG) | 3.5 g PLA + 2.6 g PETG, about 47 min |
 
-Nothing has been ordered. `python watch_case.py --plates` re-plates from the exported STLs; the lists are in `PLATES`.
+What to check on it, because it decides the metal order:
+- **Thread and seat:** the bezel turns freely and stops firmly, its joint edge 0.1 mm below the case rim.
+- **PCB tilt-in:** checked in the model only (7° is enough), and without the battery holder.
+- **Crown:** which sleeve is snug, and that a press clicks.
+- **PCB held:** no rattle with the 0.28 ring.
+- **Spring bars** in the Ø1.5 holes, and which strap end fits: 12 o'clock is set for 4.0 mm leather, 6 o'clock for 3.5 (`STRAP_T`).
+- **Look and feel** of the wider bezel ring (1.9 mm around the glass, V4: 1.3) and the Ø7.2 crown, which stands 2.6 mm proud.
 
-STEP files of the bezel, carrier, crowns and crystal are in `cad/`. The bezel STEP is **without the thread** (the thread is a mesh, so the STL has it). **There is no STEP of the case:** its curved outer form is built as a stack of 0.078 mm slabs, which exists only as a mesh. Thread spec: single-start right-hand, P1.0, 45° flanks, depth 0.45, 1.95 turns; female minor Ø 38.3, male root Ø 37.8 (0.25 radial clearance).
+## Metal order (JLC3DP)
 
-Technical renders: `render_V4.png` shows the exploded view, the crown-axis section, the thread and seat section, a lug section against the MK II outline (dashed) and the top view. `render_parts_V4.png` shows every part as printed and from below.
+Only after the PLA version is final. Run `python watch_case.py --process slm`, then upload the five files in `print/jlc/`, quantity 1 each.
 
-### PETG interface coupon
+| Setting | Value |
+|---|---|
+| 3D technology / material | SLM (Metal), Aluminum 6061 |
+| Surface finish | Yes: Anodizing, Matte, Natural (colour is free to change; the shape does not depend on it) |
+| Remark | "Print with the thread axis vertical if possible. Supports only on the back face or inside. Outer surfaces and the bezel top are cosmetic. Hang from inside the bore for anodizing." |
 
-This answers "can we print PETG + PLA?" cheaply, before designing a case that depends on it. PETG and PLA do not weld to each other, so a PETG sheet between a support and the part lets the part print on a solid surface at zero gap and still peel off clean.
+- **Quote the crown cap first.** It is 7.2 × 7.2 × 2.95 mm and JLC3DP lists a minimum part size of 5 × 5 × 5 (or 10 × 2 × 2). If it is refused: two caps joined by a thin bar, sawn apart.
+- **Three bezels, use one.** SLM is ±0.3 mm per diameter, and openings shrink by up to 0.5, so the thread clearance can come out 0.4 smaller to 0.3 larger than drawn. The three bezels are drawn with 0.05, 0.28 and 0.52 mm of clearance (1, 2 and 3 grooves under the lip), so one of them always lands between 0.12 and 0.36.
+- **The remark is a request.** JLC3DP's pages do not promise a print orientation.
+- **Expect** a slightly pitted surface, and small bare spots where the parts hung during anodizing.
 
-- The coupon is a 26 × 12 mm PLA bar. One end stands on a 4 mm foot; the underside curves up 1.64 mm, as V3's lug undersides did.
-- Under the bar is a PLA block, and between block and bar a PETG sheet two layers (0.16 mm) thick.
-- Slot 2 in the project is set to "Generic PETG @BBL A1" (255 °C). The lab must load PETG in that slot; ask them first whether they will run a two-material job.
-- If the bar's underside comes off smooth, a later case can have MK II's curved-down lugs again, printed on a PETG interface. The cost is a filament change on every layer of the curved zone (20 changes on this coupon).
+When the parts arrive:
+1. Try the three bezels, without the crystal. Take the tightest one that turns freely down to the seat.
+2. Measure the bore (drawn Ø37.7). Set `CARRIER_CLR` so the carrier's Ø (`2 * SLEEVE_OUT`) is 0.1 under it, then print the carrier.
+3. Cover the case floor under the battery holder and the switch with Kapton tape. Anodizing insulates, but one scratch ends that.
+4. Before fitting the battery, check with a multimeter that no PCB contact is connected to the case.
+
+JLC3DP limits used (help pages read 2026-12-22): walls over 1.5 mm (2.0 recommended), thinnest spot 0.8, holes at least 1.5, detail at least 1.0, thread pitch at least 1.0, anodizing 8–25 µm. The pages disagree in places; the [6061 page](https://jlc3dp.com/help/article/aluminium6061) and the [design guideline](https://jlc3dp.com/help/article/3D-Printing-Design-Guideline) were followed. One page advises against as-printed threads, so the thread is the feature to watch.
+
+Local spots under 1.5 mm in V5: bezel neck 1.0, around the spring-bar holes 1.0–1.1, switch pocket floor 1.2, the wall at the top thread groove 1.35, and the edges around the crown hole and the case rim.
 
 ## Hardware
-- **Side switch: C&K PTS647SM70SMTR2 LFS** (DigiKey 9649864), fitted on 2026-12-22: 4.5 × 4.5 × 2.9 mm body, 7.0 mm from the base to the button tip, 180 gf, 0.25 mm travel. It stands on edge under the PCB (the battery side), two leads in the old switch holes, button pointing out at 3 o'clock.
+- **Side switch: C&K PTS647SM70SMTR2 LFS** (DigiKey 9649864), fitted on 2026-12-22: 4.5 × 4.5 × 2.9 mm body, 7.0 mm from the base to the button tip, 180 gf, 0.25 mm travel. It stands on edge under the PCB (the battery side), button pointing out at 3 o'clock.
 - 2× 20 mm spring bars.
-- A Ø38 × 1.5 flat mineral crystal, plus CA or UV glue for it (and optionally one drop for the crown).
+- A Ø36 × 1.0 flat mineral crystal. **To buy.** Check that exactly 36.0 is offered; some sets start at 36.1.
+- CA or UV glue (crystal, crown sleeve). Kapton tape for the metal case.
 
-![Assembly steps](renders/assembly_V4.png)
+![Assembly steps](renders/assembly_V5.png)
 
 ## Assembly
-1. **Crystal into the bezel.** Run a thin bead of glue on the 0.7 mm seat ring, drop the crystal into the top recess, press it flat, and let it cure.
-2. **Carrier into the case**, with its key at 9 o'clock in the slot opposite the crown hole. The leaf springs face up. It is a snug split ring: squeeze it slightly.
-3. **PCB in, LEDs up.** Tilt it with the 9 o'clock side up and feed the switch button into the wall hole at 3 o'clock, then lower the board into the carrier. In the model a tilt of 6° is enough.
-4. **Screw the bezel on** clockwise, about 2 turns, until it stops on the 45° seat. Hand tight. The lip presses the PCB down 0.35 mm onto the carrier springs. The bezel is low and smooth: press a palm or a rubber pad on its top to turn it.
-5. **Pick the crown.** Before fitting the PCB, try the crowns on the switch button by hand, from the largest socket (`s2p4`, 1 notch) down.
-   - Keep the first one that needs firm thumb pressure and doesn't fall off when shaken.
-   - If one splits, take the next size up.
-6. **Push the crown on** from outside until the cap stops in the recess, then let go.
-   - While you push, the switch bottoms first (it clicks), then the socket slides further onto the button.
-   - When you let go, the switch spring pushes the crown back out by the switch's travel (about 0.25 mm). A full press therefore always ends at the switch's own hard stop, and the recess protects it.
-   - A drop of CA in the socket first makes it permanent.
-7. **Straps.** Drill the bar holes to Ø1.0 (they go through the lugs), then fit the straps on the spring bars.
+1. **Crystal into the bezel.** Run a thin bead of glue on the seat ring, drop the crystal in, press it flat, and let it cure.
+2. **Carrier into the case**, key at 9 o'clock in the slot opposite the crown hole, leaf springs up. Squeeze it slightly. In a metal case the Kapton tape goes on the floor first.
+3. **PCB in, LEDs up.** Tilt it with the 9 o'clock side up, feed the switch button into the wall hole at 3 o'clock, then lower the board into the carrier.
+4. **Ring, then bezel.** Lay the insulating ring on the PCB rim. Screw the bezel on clockwise, about half a turn, until it stops on the 45° seat. Hand tight: press a palm or a rubber pad on its top to turn it.
+5. **Pick the sleeve.** Before fitting the PCB, try the sleeves on the switch button by hand, from the largest socket (1 notch) down. Keep the first one that needs firm thumb pressure and doesn't fall off when shaken. Glue its plain end into the cap and let it cure away from the switch.
+6. **Push the crown on** until the cap stops in the recess, then let go. The switch bottoms first (it clicks), then the socket slides further onto the button. The switch spring then pushes the crown back out by about 0.25 mm, so a full press always ends at the switch's own stop.
+7. **Straps** on the spring bars.
 
-To open: pull the crown off (unless glued), unscrew the bezel anticlockwise, and tilt the PCB out, 9 o'clock side first.
+To open: pull the crown off, unscrew the bezel anticlockwise, and tilt the PCB out, 9 o'clock side first.
 
-## Printing (files are already oriented, no supports)
-- **Case:** back down. The round back and all four lug undersides are on the bed. The bowl rises at 45° or steeper. The crown hole is a flat-topped teardrop (a 1.2 mm bridge).
-- **Bezel:** the right way up, PCB lip on the bed, crystal recess open upward. The thread flanks and the flange underside are 45°.
-- **Carrier:** bottom down.
-- **Crowns:** end face down. The socket opens upward.
-- **Thread coupon:** cut face down.
-- **Interface coupon:** foot down, two filaments.
+## Checks the script runs
+- **Both processes:** no clashes, the bezel unscrews without touching, the PCB tilts in, the crown stops in its recess.
+- **Metal thread:** over the whole tolerance range one of the three bezels turns freely and keeps 23–51 mm² of thread contact (V3's thread, which held in PLA, had about 31).
+- **Metal walls:** sections all round the case and bezel, and through the lugs. Anything under 1.5 mm outside the local spots listed above stops the script.
+- **PLA overhangs** (each layer against the one below): case 0.7 mm³ past 45° (the round spring-bar holes and the crown-hole bridge), all other parts 0.0.
+- **PLA thin features** (under 0.4 mm): carrier 1.1 mm³, case 0.6, sleeves 0.3, cap 0.1, bezel and rings 0.0.
 
-Printability checks, run by the script on every exported part:
-- **Overhang scan** (each layer against the one below): the case has 0.3 mm³ past 45° (the spring-bar hole roofs and the crown-hole bridge), the bezel 0.3 mm³ (thread start), each crown 0.1 mm³. The V3 bezel scores 7.0 mm³ with one 88 mm² layer over air, and the V3 case 112.6 mm³ (it needed its supports).
-- **Thin-feature scan** (anything a 0.4 mm line cannot fill): case 0.65 mm³, bezel 0.03, carrier 1.2, crowns 0.14–0.21.
-- **Bambu Studio CLI slice:** no warnings on either plate.
+`render_V5.png` shows the exploded view and the sections; `render_parts_V5.png` every part as printed and from below.
 
-## Fits worth checking on the first print
-- **Thread and seat.** The thread is V3's (0.25 mm radial clearance, held well). The 45° seat is new: the bezel should stop firmly with its joint edge 0.1 mm below the case rim. Print `thread_coupon_V4` with a bezel first if in doubt.
-- **PCB tilt-in.** Checked in the model only, and without the battery holder. If the button will not go in, open the hole upward with a file.
-- **Crown socket.** Pick from the ladder (Assembly step 5), then set `SOCKET_LADDER` to that one size.
-- **Carrier.** 0.05 mm per side is a guess at "no play". If it will not go in, sand the outside or set `CARRIER_CLR` to 0.1.
-- **Bezel grip.** With no flutes and a 0.4 mm flank it may be hard to unscrew. `BEZ_FLUTES = 60` adds grip notches.
-- **Strap end thickness.** 12 o'clock is set for a 4.0 mm leather end and 6 o'clock for 3.5 mm. Keep the one that fits and set both ends to it (`STRAP_T`).
-- **Lugs.** Flat lugs sit the watch higher on a small wrist than MK II's curved-down ones. If that bothers, the PETG interface is the way back to curved lugs.
-
-## After the prototype
-Tune the fits, then make the premium case. Set `PROCESS = "sla" / "cnc" / "slm"` to change the fits. The carrier stays printed in every version (PLA now, PETG if the leaves creep); for a metal case it is the insulating liner. A resin or metal vendor needs a STEP of the case, which V4 does not have yet: the outer form would have to be rebuilt as surfaces first.
-
-**On campus:**
-- BIDC Form 3B+: Rigid 10K / High Temp resin, by reservation.
-- Purdue 3D Printing Club: resin at about $0.30/mL.
-- BIDC Fuse 1: SLS nylon.
-
-**Online:**
-- JLC3DP: black resin, or SLM 316L. 316L needs walls of at least 1.5 mm; the case wall behind the thread is 1.4.
-- PCBWay: CNC aluminium with bead blast + anodize. A CNC shop cuts the thread from the drawing.
+## PETG interface coupon
+This answers "can we print PETG + PLA?" cheaply. PETG and PLA do not weld to each other, so a PETG sheet between a support and the part lets the part print on a solid surface and still peel off clean. The coupon is a PLA bar whose underside curves up 1.64 mm, on a PLA block, with a 0.16 mm PETG sheet between them. The lab must load PETG in slot 2; ask first whether they will run a two-material job. If the underside comes off smooth, a later PLA case can have MK II's curved-down lugs again.

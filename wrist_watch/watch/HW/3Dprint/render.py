@@ -1,12 +1,13 @@
-"""Presentation renders of the watch case (screw-on bezel, PTS647 side switch, printed crown); file names follow W.VER.
+"""Presentation renders of the watch case (screw-on bezel, PTS647 side switch, crown with a printed sleeve) as the final
+build: case, bezel and crown cap in matte natural anodized aluminum. File names follow W.VER.
 
-  renders/assembly_<VER>.png       numbered assembly steps (crystal -> carrier -> PCB -> bezel -> crown -> straps)
+  renders/assembly_<VER>.png       numbered assembly steps (crystal -> carrier -> PCB -> ring + bezel -> crown -> straps)
   renders/assembly_full_<VER>.png  the assembled watch: hero view on 20 mm straps, side view against the MK II
                                 body, and a labelled section through the crown axis
 
 Rasteriser: numpy z-buffer on the manifold meshes, 2x supersampled, flat shaded, back faces culled, outlines where
 the part changes or the surface creases (> 30 deg); the crystal is drawn as tinted glass over the scene. The watch PCB
-is a stand-in from the gerbers (same layout as ../watch_programmer_jig/render.py): TQFP-32, SOIC-16, LED grid, the
+is a stand-in from the gerbers (same layout as the programming jig's render.py): TQFP-32, SOIC-16, LED grid, the
 PTS647 under the board (estimated position) and a CR2032.
 
     python render.py
@@ -24,9 +25,11 @@ import watch_case as W
 R = W.RENDERS
 BG_TOP, BG_BOT = np.array([0.97, 0.97, 0.96]), np.array([0.86, 0.87, 0.88])
 EDGE_C = np.array([0.10, 0.10, 0.12])
-CASE_C = (0.17, 0.17, 0.19)         # black PLA
-BEZEL_C = (0.74, 0.75, 0.78)        # silver PLA
+CASE_C = (0.66, 0.67, 0.68)         # SLM 6061, matte natural anodized (user, 2026-12-22)
+BEZEL_C = (0.70, 0.71, 0.72)        # same finish, a touch lighter so the joint reads
 CROWN_C = BEZEL_C
+SLEEVE_C = (0.93, 0.78, 0.25)       # PLA parts in colours that read
+RING_C = (0.88, 0.30, 0.55)
 CARRIER_C = (0.95, 0.55, 0.15)      # shown orange so it reads; printed with the set
 DIAL_C = (0.13, 0.13, 0.16)
 BLACK_C = (0.10, 0.10, 0.11)
@@ -255,7 +258,8 @@ def steps(M, straps):
     car = [(M["carrier"], CARRIER_C)]
     bez = [(M["bezel"], BEZEL_C)]
     cry = M["crystal"]
-    crown = [(M["crown"], CROWN_C)]
+    crown = [(M["crown"], CROWN_C), (M["sleeve"], SLEEVE_C)]
+    ring = [(M["ring"], RING_C)]
     D = dial()
     lift = lambda items, dz: [(m.translate([0, 0, dz]), c, *r) for m, c, *r in items]
     frame = [(-28, -28, -4), (30, 28, 34)]
@@ -265,12 +269,12 @@ def steps(M, straps):
     img, pr = raster(bez, glass=[cry.translate([0, 0, 9])], **kw)
     S.append((img, pr, [((0, 0, W.CRYSTAL_BOT + 12), (0, 0, W.CRYSTAL_BOT + 3))],
               "1  Glue the crystal into the bezel",
-              "Thin bead of CA (or UV glue) on the 0.7 mm seat ring;\ndrop the 38 x 1.5 crystal into the top recess, press flat."))
+              f"Metal: first pick the bezel of the three that turns freely.\nThin bead of glue on the seat; drop the {W.CRYSTAL_D:.0f} x {W.CRYSTAL_T:.1f} crystal in, press flat."))
     # 2 carrier into the case
     img, pr = raster(body + lift(car, 14), **kw)
     S.append((img, pr, [((-19.5, 0, 22), (-19.5, 0, 11))],
               "2  Carrier into the case",
-              "Key at 9 o'clock into the slot opposite the crown hole.\nThe 4 leaf springs face up."))
+              "Metal: Kapton tape on the case floor first. Key at 9 o'clock into\nthe slot opposite the crown hole, the 4 leaf springs face up."))
     # 3 PCB in
     tilted = [(m.rotate([0, 12, 0]).translate([-1.5, 0, 11]), c) for m, c in D]   # 9 o'clock side up, button low
     img, pr = raster(body + car + tilted, **kw)
@@ -278,25 +282,27 @@ def steps(M, straps):
               "3  Watch PCB in, LEDs up",
               "Tilt it, 9 o'clock side up, and feed the switch button into the hole\nat 3 o'clock; then lower the board into the carrier."))
     # 4 bezel on
-    img, pr = raster(body + car + D + lift(bez, 9), glass=[cry.translate([0, 0, 9])], **kw)
-    S.append((img, pr, [((0, -24, 21), (-17, -17, 21))],
-              "4  Screw the bezel on",
-              "Clockwise, about 2 turns, until it stops on the 45 deg seat:\nthe lip clamps the PCB. Hand tight."))
+    img, pr = raster(body + car + D + lift(ring, 7) + lift(bez, 14), glass=[cry.translate([0, 0, 14])], **kw)
+    S.append((img, pr, [((0, -24, 26), (-17, -17, 26))],
+              "4  Insulating ring, then the bezel",
+              "The ring lies on the PCB rim and keeps the metal off its copper. Screw\nthe bezel on clockwise, about half a turn, until it stops on the seat."))
     # 5 crown
     asm = body + car + D + bez
-    img, pr = raster(asm + [(m.translate([9, 0, 0]), c) for m, c in crown], glass=[cry], **kw)
-    S.append((img, pr, [((W.CAP_R0 + 13, W.SW_Y, W.Z_CROWN), (W.CAP_R0 + 4, W.SW_Y, W.Z_CROWN))],
-              "5  Push the crown on",
-              "Optional drop of CA in the socket. Press until the cap stops\nin the recess (the switch clicks), let go: it springs back 0.25."))
+    apart = [(M["crown"].translate([13, 0, 0]), CROWN_C), (M["sleeve"].translate([7.5, 0, 0]), SLEEVE_C)]
+    img, pr = raster(asm + apart, glass=[cry], **kw)
+    S.append((img, pr, [((W.CAP_R0 + 9, W.SW_Y - 7, W.Z_CROWN - 3), (W.CAP_R0 + 1, W.SW_Y - 7, W.Z_CROWN - 3))],
+              "5  Sleeve into the cap, crown on",
+              "Glue the snug sleeve into the cap and let it cure. Press the crown on until\nthe cap stops in the recess (the switch clicks), let go: it springs back 0.25."))
     # 6 straps
     img, pr = raster(asm + crown + straps, glass=[cry], azim=-58, elev=28, dist=3.0,
                      frame=[(-28, -60, -30), (30, 60, 14)], size=(1000, 760), shadow=False)
     S.append((img, pr, [], "6  Straps",
-              "Drill the bar holes to D1.0 (through the lugs), fit 20 mm\nleather straps on 20 mm spring bars."))
+              "The 1.5 mm bar holes are used as printed. Fit 20 mm leather\nstraps on 20 mm spring bars."))
     fig = plt.figure(figsize=(20, 14.2))
     fig.text(0.02, 0.985, f"Watch case MK III {W.VER}: assembly", fontsize=26, weight="bold", color="#2b2b2b", va="top")
     fig.text(0.02, 0.952, "Everything goes in from the top; the screw-on bezel clamps the stack; the crown goes on last. "
-             f"Parts: case, bezel, crown (pick the snug one of {len(W.SOCKET_LADDER)} sizes), carrier, all PLA; PTS647 switch (fitted), 38 x 1.5 crystal, 2 spring bars.",
+             "Metal: case, bezel, crown cap. PLA: carrier, insulating ring, crown sleeve "
+             f"(the snug one of {len(W.SOCKET_LADDER)} sizes).",
              fontsize=13, color="#555", va="top")
     for i, (img, pr, arrows, t, c) in enumerate(S):
         ax = fig.add_axes([0.01 + (i % 3) * 0.33, 0.50 - (i // 3) * 0.47, 0.32, 0.40])
@@ -319,13 +325,14 @@ def silhouette(m):
 
 def full(M, straps):
     D = dial()
-    asm = [(M["case"], CASE_C, True), (M["bezel"], BEZEL_C), (M["crown"], CROWN_C), (M["carrier"], CARRIER_C)] + D
+    asm = [(M["case"], CASE_C, True), (M["bezel"], BEZEL_C), (M["crown"], CROWN_C), (M["carrier"], CARRIER_C),
+           (M["ring"], BLACK_C), (M["sleeve"], SLEEVE_C)] + D      # print the ring in black: its edge shows
     hero, _ = raster(asm + straps, glass=[M["crystal"]], azim=-62, elev=30, dist=2.7,
                      frame=[(-26, -48, -24), (28, 48, 14)], size=(1500, 1300), top=0.02)
     fig = plt.figure(figsize=(24, 13))
     fig.text(0.015, 0.985, f"Watch case MK III {W.VER}: full assembly", fontsize=28, weight="bold", color="#2b2b2b", va="top")
     fig.text(0.015, 0.95, f"D42 x {W.BEZ_TOP - W.CASE_BOT:.1f} mm at the centre, "
-             f"51 mm lug to lug, 20 mm straps. PLA; shown: black case, silver bezel + crown. Prints without supports.",
+             f"51 mm lug to lug, 20 mm straps. Shown as the final build: case, bezel and crown cap in SLM 6061, matte natural anodized.",
              fontsize=14, color="#555", va="top")
     ax = fig.add_axes([0.0, 0.0, 0.55, 0.93]); ax.imshow(hero); ax.set_axis_off()
 
@@ -333,11 +340,11 @@ def full(M, straps):
     ax = fig.add_axes([0.575, 0.66, 0.41, 0.24])
     body = Manifold.batch_boolean([M["case"], M["bezel"], M["crown"]], W.OpType.Add)
     for p in silhouette(body).to_polygons():
-        ax.fill(*np.vstack([p, p[:1]]).T, fc="#2e2e33", ec="#111", lw=1.0)
+        ax.fill(*np.vstack([p, p[:1]]).T, fc="#a9abad", ec="#333", lw=1.0)
     for p in silhouette(W.MK2_BODY).to_polygons():
         ax.plot(*np.vstack([p, p[:1]]).T, color="#b13bb1", lw=1.6, ls="--")
     ax.plot([], [], color="#b13bb1", ls="--", label="MK II body (instructibles STL)")
-    ax.fill([], [], fc="#2e2e33", label=f"{W.VER} case + bezel + crown")
+    ax.fill([], [], fc="#a9abad", label=f"{W.VER} case + bezel + crown")
     ax.legend(loc="lower center", fontsize=11, ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.36))
     ax.set_aspect("equal"); ax.set_xlim(-27, 27); ax.set_ylim(-4, 12); ax.grid(alpha=0.25)
     ax.set_title("side view from 3 o'clock (12 o'clock right), mm", fontsize=14, loc="left")
@@ -346,23 +353,26 @@ def full(M, straps):
     ax = fig.add_axes([0.555, 0.02, 0.44, 0.56])
     cutm = lambda m: m.translate([0, -W.SW_Y, 0]).rotate([-90, 0, 0])
     parts = [("case", M["case"], CASE_C), ("bezel", M["bezel"], BEZEL_C), ("carrier", M["carrier"], CARRIER_C),
-             ("crown", M["crown"], CROWN_C), ("crystal", M["crystal"], (0.70, 0.85, 1.0))] + \
+             ("crown", M["crown"], CROWN_C), ("sleeve", M["sleeve"], SLEEVE_C), ("ring", M["ring"], RING_C),
+             ("crystal", M["crystal"], (0.70, 0.85, 1.0))] + \
             [(f"d{i}", m, c) for i, (m, c) in enumerate(D)]
     for _, m, c in parts:
         for p in cutm(m).slice(0.0).to_polygons():
             ax.fill(*np.vstack([p, p[:1]]).T, fc=c, ec="#222", lw=0.6)
-    labels = [("crystal 38 x 1.5, glued", (-6, 9.6), (-17, 13.0), "left"),
-              ("lip clamps the PCB rim", (17.3, 6.8), (2, 13.0), "left"),
-              ("case (black PLA)", (-20.2, 7.0), (-37, 9.6), "left"),
+    labels = [(f"crystal {W.CRYSTAL_D:.0f} x {W.CRYSTAL_T:.1f}, glued", (-6, 9.4), (-17, 13.0), "left"),
+              (f"insulating ring {W.RING_T} (PLA)", (17.2, 6.5), (0, 13.0), "left"),
+              ("case (aluminum)", (-20.2, 7.0), (-37, 9.6), "left"),
               ("watch PCB, LEDs up", (-12, 5.6), (-37, 6.9), "left"),
-              ("carrier: seat,\nleaf springs, key at 9", (-18.4, 3.0), (-37, 3.6), "left"),
+              ("carrier (PLA): seat,\nleaf springs, key at 9", (-18.2, 3.0), (-37, 3.6), "left"),
               ("CR2032", (-3, 2.8), (-37, 0.2), "left"),
+              ("Kapton tape on the 1.5 floor", (-8, -0.1), (-33, -4.6), "left"),
               ("PTS647 switch (on the PCB back)", (15.5, 1.5), (-3, -4.6), "left"),
-              ("bezel: sloped top,\nnarrower than the case", (20.0, 10.1), (24.5, 13.4), "left"),
-              (f"thread P1.0, {(W.TH_Z1 - W.TH_Z0) / W.TH_P:.1f} turns", (19.3, 7.6), (24.5, 10.8), "left"),
-              ("45 deg seat", (20.0, 9.1), (24.5, 9.0), "left"),
-              ("dished recess = crown stop", (20.6, 5.9), (24.5, 7.2), "left"),
-              ("crown: sleeve press-fit\non the switch button", (22.4, 1.0), (24.5, -3.6), "left")]
+              ("bezel (aluminum),\nlip clamps the PCB rim", (19.0, 9.4), (25.5, 13.4), "left"),
+              (f"thread P{W.TH_P}, {W.TH_STARTS} starts", (19.2, 7.6), (25.5, 10.8), "left"),
+              ("45 deg seat", (19.7, 8.8), (25.5, 9.0), "left"),
+              ("dished recess = crown stop", (20.5, 6.2), (25.5, 7.2), "left"),
+              ("sleeve (PLA), glued into the cap,\npress-fit on the switch button", (19.4, 1.0), (25.5, -4.4), "left"),
+              ("crown cap (aluminum)", (23.5, 2.5), (25.5, 2.5), "left")]
     for t, xy, txt, ha in labels:
         ax.annotate(t, xy, txt, fontsize=12, color="#222", ha=ha, va="center",
                     arrowprops=dict(arrowstyle="-", color="#666", lw=0.8, shrinkA=3, shrinkB=1))

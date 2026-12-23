@@ -7,8 +7,8 @@ programming jig, and a table clock. `CLAUDE.md` holds the working rules for firm
 wrist_watch/
   watch/
     HW/PCB/          watch PCB gerbers (from the original Instructables files)
-    HW/3Dprint/      case MK III V4: watch_case.py, render.py, print/ (STL + Bambu plates), cad/ (STEP),
-                     renders/, ref/ (fit photos), archive/V1..V3/
+    HW/3Dprint/      case MK III V5: watch_case.py, render.py, print/ (PLA STL + Bambu plates), print/jlc/ (the
+                     same shape for SLM aluminum), cad/ (STEP), renders/, ref/ (fit photos), archive/V1..V4/
     SW/              firmware: binaryWatch/ (current), simpleTime/ (old, known good), tests/ (PC logic tests
                      and an emulator run), libraries/ (RTClib, Adafruit BusIO, LowPower). See SW/README.md
   programming_jig/
