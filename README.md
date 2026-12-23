@@ -19,8 +19,6 @@ wrist_watch/
                      and the soldering notes. No firmware runs on the programmer itself
   instructibles_archive/   original Instructables download: MK II case STLs + watch PCB gerbers (zip)
 table_clock/         table_clock.ino
-_shared/             bambu3mf.py + template: writes the Bambu Studio plate files
-.claude/skills/      multicolor-print (two-colour and two-material plates)
 ```
 
 The `HW/3Dprint/` folders are the masters (moved here from the 3Dprints workspace on 2026-12-22). Lab print

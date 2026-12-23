@@ -1079,13 +1079,10 @@ def export(man, part, out):
 
 
 def _bambu():
-    """The shared Bambu project writer (watches/_shared), with its slow profile scan cached; None if missing."""
-    sys.path[:0] = [str(HERE.parents[3] / "_shared")]
+    """The Bambu project writer of the 3d-print skill (Agents/3Dprints/_shared); None if missing."""
+    sys.path[:0] = [str(Path.home() / ".claude/skills/3d-print")]
     try:
-        import functools
         import bambu3mf
-        if not hasattr(bambu3mf._filament_keys, "cache_info"):    # it reads ~1900 profile JSONs per call
-            bambu3mf._filament_keys = functools.lru_cache(None)(bambu3mf._filament_keys)
         return bambu3mf
     except ImportError:
         print("  bambu3mf not found: plate skipped")
