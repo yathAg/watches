@@ -1,90 +1,47 @@
-"""Binary wrist watch case MK III, V5: a parametric redesign of Sverd Industries' MK II case.
-V5 (2026-12-23): one shape for the PLA prototype and the final metal parts. Case, bezel and crown cap will be ordered
-from JLC3DP in SLM Aluminum 6061, anodized matte (user), once the PLA fits are right. PROCESS "fdm" / "slm" changes
-only clearances, the bezel ladder and the fineness of the outer surface. Against V4 (never printed, archive/V4/):
-walls that suit SLM (1.5 floor and thread wall; the bezel's thinnest spot 1.0, V4: 0.4), a coarser two-start thread, a
-36 x 1.0 crystal (keeps the watch at D42 x 11.4), a crown made of a cap and a glued-in PLA sleeve, spring-bar holes used
-as printed, and a PLA ring that insulates the bezel from the PCB.
-SWITCH AND STACK DIMENSIONS ARE ESTIMATES (see "Estimates" below): measure before ordering a print.
+"""Binary wrist watch case MK III, V6: a thin, curved PLA watch to wear until the aluminum one.
+V6 (2026-12-28) is PLA only and is drawn on the user's caliper values, not on estimates. The metal version starts again from
+archive/V5/ (one shape for PLA and SLM 6061, drawn for a 36 mm crystal) with these values.
 
-One top-loading body with a screw-on bezel. Carrier first, then the PCB, tilted, switch stem first into the wall
-hole (the stem reaches past the bore), then the insulating ring; the bezel, with the crystal glued in, screws down and
-clamps the stack; the crown is pushed onto the switch stem last.
-
-  CASE     Round body, lower flank a bowl that leaves the bed at 45 deg and turns vertical at z 4.0, rounded
-           shoulder into the rim. Lugs: flat undersides level with the back (on the bed), tops falling in a
-           convex arc to thin tips, a 45 deg facet along the outer top edge, R3 blends into the body at every
-           height. Female thread and a 45 deg conical seat in the top of the bore. The outer form is built as a
-           stack of thin slabs (a mesh), so there is no STEP of the case (JLC3DP takes STL). Metal.
-  BEZEL    Screws on (right-hand, pitch 1.5, two starts = lead 3.0, 45 deg flanks) and stops on the 45 deg seat.
-           The crystal is glued into its top recess. Inside, one 45 deg cone runs from the crystal seat down to the
-           lip that clamps the PCB rim. Metal: a ladder of three thread clearances (BEZEL_LADDER), because one bezel
-           cannot cover SLM's +-0.3 mm; marked by 1-3 grooves in the lip's underside.
-  RING     0.28 mm PLA ring between the bezel lip and the PCB: the PCB has copper under solder mask out to r 17.35 on
-           both faces, so a metal bezel must not sit on it. Thicker rings (RING_LADDER) take up height errors.
-  CARRIER  Printed PCB carrier / insulating liner: MK II ledge footprint (proven component keep-out), 4 leaf
-           springs that push the PCB up against the bezel lip, anti-rotation key at 9 o'clock, a window for the
-           crown sleeve and the switch stem. A split ring: squeeze it in. Always PLA; for a metal case print it last
-           and set CARRIER_CLR from the measured bore.
-  CROWN    Fluted cap D7.2 (metal) with a D3.7 PLA sleeve glued into its pocket. The sleeve passes through the wall and
-           press-fits onto the switch stem. Sleeves come as a ladder of socket sizes (SOCKET_LADDER) on one 0.2 mm
-           sheet, marked by 1-6 notches in the end; 1 notch is D2.4, the V3 crown that was slightly loose.
-           Push the crown on until it stops in the recess (the switch bottoms, then the socket slides on), let go: the
-           switch spring sets the gap, so the press always ends exactly at the switch's own travel.
-  CRYSTAL  Dummy disc for fit tests. The real part is a 36 x 1.0 flat mineral crystal.
-  COUPONS  Thread coupon (the top of the case: thread + seat), STL only. Interface coupon: a bar whose underside
-           curves up 1.64 mm from a foot on the bed (as V3's lug undersides did), on a PLA block with a 2-layer PETG sheet
-           at zero gap between them: a two-filament Bambu project (slot 1 PLA, slot 2 PETG) that tests whether
-           the lab can print a PETG release layer, for a later case with MK II's curved-down lugs.
+  CASE     Black PLA, one piece. Round body whose flank rounds under to a D35 back; lugs with undersides that curve down
+           LUG_DROP toward the wrist and tops that fall in an arc. The PCB lies directly on a solid ledge that is part of
+           the case (no carrier, no springs: the user found the leaf springs useless and they broke). The ledge is cut
+           only where the parts under the PCB are (KEEPOUTS). Female thread and a 45 deg cone in the top of the bore.
+  BEZEL    Light gray PLA. Screws on (right-hand, pitch 1.0). Its lip reaches the PCB rim CLAMP before its cone reaches the
+           case, so the board is always clamped. The crystal is glued into its top recess, flush.
+  CROWN    Light gray PLA, one piece: a straight sleeve with a straight socket, press-fit on the switch rod, and a fluted
+           cap. A ladder of four sockets (SOCKET_LADDER), marked by 1-4 notches in the sleeve's end.
+  CRADLE   PETG, thrown away. Fills everything between the bed and the curved underside at zero gap. PETG and PLA do not
+           weld, so the underside prints on a solid surface and the cradle pulls off downward (tab at 9 o'clock).
 
 Sources
-  MK II STLs   watches/wrist_watch/instructibles_archive/Watch_Body_-_MK_II.stl (measured 2026-11-11, 2026-12-08,
-               2026-12-22): case D42.0, lug gap 20.0, lug-to-lug 51.0, spring-bar holes D1.0 at y +-24.07 (V5: 23.67),
-               PCB ledge r 15.5-17.7 (footprint reused), ledge top 4.7 above the floor (PCB_BOT 4.8 keeps MK II's
-               room for the CR2032 holder).
-  Watch PCB    gerbers (FLVZX1QJUSNBBNV.zip): D35.2 x 1.57; side-switch holes D1.016 at (14.30, +1.143 / -1.397);
-               top-side pads reach r 16.65; copper pour to r 17.35 on both faces. CR2032 holder underneath.
-  Side switch  C&K PTS647SM70SMTR2 LFS (datasheet Nov 2018): body 4.5 x 4.5 x 2.9, 7.0 from the base to the
-               button tip, 180 gf, travel 0.25. Soldered standing on edge under the PCB (2026-12-22), two leads in
-               the old holes. V3 and earlier used a Same Sky TS11.
-  JLC3DP       help pages read 2026-12-22 (aluminium6061, 3D-Printing-Design-Guideline, selective-laser-melting):
-               walls > 1.5 (2.0 recommended), thinnest spot 0.8, +-0.3 up to 100 mm, holes +-0.5 and they shrink, holes
-               >= 1.5, detail >= 1.0, printed thread pitch >= 1.0, part >= 5 x 5 x 5 or 10 x 2 x 2, anodizing 8-25 um.
-               The pages disagree in places; the 6061 page is used.
-  User         2026-12-08: screw-on top, smooth flank, press-fit crown, strap end 3.5-4 mm.
-               2026-12-22: V3 too thick and not curvy enough (against a Seiko); supports left a bad finish;
-               bezel strings; carrier loose; the 1-notch (D2.4) crown is slightly loose on the new switch; make
-               the crown sleeve and its hole thinner. Final case, bezel and crown: SLM 6061 matte anodized; 36 x 1.0
-               crystal; metal cap with a printed sleeve; hand tools only (no drilling).
-  Estimates    NOT MEASURED (user, 2026-12-22: design on best estimates, measure before printing): button D about
-               2.3 (a D2.4 socket is slightly loose), tip at r about 21.2 (photo; 20.35 from the datasheet and the
-               hole position), body flush under the PCB and hanging 4.5, button axis 2.25 below the PCB, battery
-               holder and the tallest LED-side part within MK II's room (4.7 below, 2.5 above).
+  User, calipers, 2026-12-28: PCB 0.96 thick; PCB + switch 5.62; PCB + cell holder 4.70; PCB + RTC 3.50; switch 4.5 wide;
+               switch rod D2.22 at the base, 2.15 at the tip; rod tip 3.0 past the PCB edge.
+  User, choices, 2026-12-28: thinnest possible; curved, on PETG supports; black body, light gray bezel and crown; 38 x 1.0
+               crystal in a D42 case; straight crown held by the press fit; ledge built into the case, no springs, cut only
+               for the SMDs, most support, least play.
+  Watch PCB    gerbers (HW/PCB): D35.2, switch holes at (14.30, +1.143 / -1.397), underside pads. The user's board is a
+               later revision: R2 and the cell holder's tabs were added from a photo (ref/post_switch/2.jpeg) registered to
+               the gerber pads and SMDs (fit within 0.25 mm).
+  Side switch  C&K PTS647SM70SMTR2 LFS on edge under the PCB: body 4.5 x 4.5 x 2.9, 7.0 base to tip, travel 0.25.
+  ESTIMATED    how the 4.66 hang splits into gap, 4.5 body and cut leads (so the rod axis is 2.25-2.41 below the PCB),
+               the body front (r 16.5-16.9) and the heights of the SMDs (the pockets are 2.4 deep).
 
 Frame: origin on the case axis. +x = 3 o'clock (crown), +y = 12 o'clock, z up (crystal side).
 z = 0 is the inner floor. Modelled assembled.
 
-Print (exported files are already oriented, min Z = 0). 0.08 mm layers (finest), 3 walls, Arachne. No supports.
-  case_V5             back down: the whole underside is on the bed, the bowl rises at 45 deg or steeper.
-  bezel_V5            the right way up: the PCB lip on the bed, crystal recess open upward. Nothing over 45 deg.
-  ring_*_V5           flat. carrier_V5: bottom down.
-  crown_cap_V5        end face down, pocket up. crown_sleeves_V5: sheet down, six sleeves standing on it.
-  thread_coupon_V5    cut face down.
-  interface_coupon_V5 foot down; two filaments (see COUPONS).
-Hardware: PTS647SM70 switch (fitted), 2x 20 mm spring bars, a 36 x 1.0 crystal, CA glue, Kapton tape on a metal floor.
+Print on genesis (X2D), 0.08 mm layers, 3 walls, Arachne, 100 % infill; files are already oriented, min Z = 0:
+  watch_case_black_V6.3mf  slot 1 black PLA: case, back down, only the four lug feet touch the bed. Slot 2 PETG: cradle.
+                           Main nozzle PLA, auxiliary nozzle PETG. interface_shells = 1. Every underside face lies on a layer
+                           boundary (first layer 0.2, then 0.08).
+  watch_case_gray_V6.3mf   light gray PLA: bezel the right way up (lip down), crowns standing on their caps.
+Hardware: PTS647 switch (fitted), 2x 20 mm spring bars, a 38 x 1.0 flat crystal, CA or UV glue.
 
-    python watch_case.py               -> PLA set: print/*_V5.stl, cad/*_V5.step, renders/render_V5.png,
-                                          render_parts_V5.png, and one Bambu plate per lab order (PLATES) in print/
-    python watch_case.py --process slm -> metal set for JLC3DP: print/jlc/*_metal_V5.stl, with wall and tolerance checks
-    python watch_case.py --plates      -> only re-plate from the exported STLs
-    python watch_case.py --no-plates   -> everything except the plates
-    python render.py                   -> renders/assembly_V5.png (steps) and assembly_full_V5.png
+    python watch_case.py     -> checks, print/*_V6.stl, cad/*_V6.step, print/*_V6.3mf, renders/render_V6.png, render_parts_V6.png
+    python render.py         -> renders/assembly_V6.png (steps) and assembly_full_V6.png
 """
-import json
 import struct
 import sys
-import zipfile
-from math import cos, degrees, radians, sin, sqrt
+from math import cos, degrees, pi, radians, sin, sqrt
 from pathlib import Path
 
 import numpy as np
@@ -95,186 +52,148 @@ from manifold3d import CrossSection, FillRule, JoinType, Manifold, Mesh, OpType
 HERE = Path(__file__).parent
 PRINT, CAD, RENDERS = HERE / "print", HERE / "cad", HERE / "renders"
 SEG = 128
-VER = "V5"
+VER = "V6"
 
-# --- process: the same shape, other clearances (per side, mm) ---
-PROCESS = sys.argv[sys.argv.index("--process") + 1] if "--process" in sys.argv else "fdm"     # "fdm" | "slm"
-PROFILES = {
-    "fdm": dict(slide=0.2, thread=(0.25,), crystal=0.15, pocket=0.15, slab=5 / 64, facet_steps=8),
-    # slm: +-0.3 on both diameters moves the thread clearance by +-0.3 (a bore can shrink more: -0.4), so three bezels;
-    # slabs finer than its layers
-    "slm": dict(slide=0.3, thread=(0.05, 0.28, 0.52), crystal=0.25, pocket=0.25, slab=5 / 256, facet_steps=32)}
-PRO = PROFILES[PROCESS]
-SLIDE = PRO["slide"]
-JOINT_ERR = {"fdm": (-0.05, 0.05), "slm": (-0.4, 0.3)}[PROCESS]   # thread clearance as made, minus as drawn: JLC3DP +-0.3
-                                                   # per diameter, and -0.5 on an opening
+# --- print layers: every face over PETG and every seat lies on a layer boundary ---
+LAYER, FIRST = 0.08, 0.2
 
-# --- watch PCB ---
-PCB_R, PCB_T = 17.6, 1.57
-PCB_BOT = 4.8                                      # MK II's ledge height (4.7: proven room for the CR2032 holder);
-                                                   # the switch body hangs 4.5 (ESTIMATED). V3: 6.5 for the TS11
-PCB_TOP = PCB_BOT + PCB_T                          # 6.37
+# --- watch PCB (user, calipers) ---
+PCB_R, PCB_T = 17.6, 0.96
+HANG_SWITCH = 5.62 - PCB_T                         # 4.66: lowest point of the switch below the PCB
+HANG_CELL = 4.70 - PCB_T                           # 3.74: cell holder below the PCB
+RTC_H = 3.50 - PCB_T                               # 2.54: RTC above the PCB
+PCB_BOT = 4.0                                      # ledge height above the floor: cell holder 0.26 clear
+PCB_TOP = PCB_BOT + PCB_T                          # 4.96
 TOP_PADS_R = 16.65                                 # top-side pads reach this radius (gerber)
 
-# --- side switch: C&K PTS647SM70 standing on edge under the PCB. ESTIMATED, not measured (see docstring) ---
-SW_PIN_X, SW_Y = 14.30, -0.127                     # the two PCB holes (gerber), midway between them
-SW_BACK = 14.2                                     # switch base (the face its leads leave from) ESTIMATED
-SW_DEPTH, SW_W, SW_H = 2.9, 4.5, 4.5               # base -> body front, width, hang below the PCB (datasheet body)
-SW_FRONT = SW_BACK + SW_DEPTH                      # 17.1: inside the PCB edge (17.6)
-SW_STEM_D, SW_STEM_Z = 2.3, 2.25                   # button D ESTIMATED (a D2.4 socket is slightly loose); axis below
-                                                   # the PCB back face ESTIMATED (body centre, body flush under the PCB)
-SW_ACT_H = 7.0                                     # datasheet: base -> button tip
-SW_TIP_R = SW_BACK + SW_ACT_H                      # 21.2 ESTIMATED (photo). It is past the bore: the PCB tilts in
-SW_TIP_SPARE = 0.8                                 # the crown still seats if the tip is this much further out
+# --- side switch: C&K PTS647SM70 on edge under the PCB ---
+SW_Y = -0.127                                      # midway between its two PCB holes (gerber)
+SW_W, SW_DEPTH = 4.5, 2.9                          # body width (user), base -> front (datasheet)
+SW_FRONT = 16.9                                    # body front: 16.5 from the measured tip, 16.9 from the hole position
+SW_BACK = SW_FRONT - SW_DEPTH                      # 14.0
+ROD_BASE_D, ROD_TIP_D = 2.22, 2.15                 # user
+SW_TIP_R = PCB_R + 3.0                             # 20.6 (user)
+SW_STEM_Z = 2.33                                   # rod axis below the PCB: 2.25 (body on the PCB) .. 2.41 (body lowest)
 SW_TRAVEL = 0.25                                   # datasheet
-SW_RELIEF = 0.3                                    # floor pocket under the switch body (its hang is an estimate)
-Z_CROWN = PCB_BOT - SW_STEM_Z                      # 2.55: switch / crown axis
+Z_CROWN = PCB_BOT - SW_STEM_Z                      # 1.67
 
-# --- crystal + stack above the PCB ---
-CRYSTAL_D, CRYSTAL_T = 36.0, 1.0                   # user, 2026-12-22 (V4: 38 x 1.5; no room for metal walls at D42)
-GAP_ABOVE_PCB = 2.5                                # MK II (proven)
-CRYSTAL_BOT = PCB_TOP + GAP_ABOVE_PCB              # 8.87
-CRYSTAL_TOP = CRYSTAL_BOT + CRYSTAL_T              # 9.87
+# --- what the ledge has to leave free under the PCB: (points, half sizes x / y, height) ---
+KO_CLR = 0.4                                       # around pads and parts
+KO_DEPTH = 2.4                                     # pocket depth below the PCB
+PARTS = {   # pad centres from the gerber mask (two pads = one part); height ESTIMATED
+    "R6": ([(15.0, -5.71), (13.2, -5.71)], (0.5, 0.7), 0.7), "R8": ([(13.72, 5.85), (13.72, 4.05)], (0.7, 0.5), 0.7),
+    "R5": ([(10.51, -3.27), (10.51, -5.07)], (0.7, 0.5), 0.7), "R7": ([(10.53, 3.60), (10.53, 1.80)], (0.7, 0.5), 0.7),
+    "R4": ([(11.57, -10.17), (9.77, -10.17)], (0.5, 0.7), 0.7), "R3": ([(11.19, -7.44), (9.39, -7.44)], (0.5, 0.7), 0.7),
+    "R10k": ([(2.42, 12.57), (0.62, 12.57)], (0.5, 0.7), 0.7), "C0.1": ([(-5.21, 14.95), (-5.21, 13.15)], (0.7, 0.5), 1.4),
+    "C4.7": ([(8.77, -12.50), (6.46, -14.12)], (0.95, 0.95), 2.1), "C0.1b": ([(6.86, -10.80), (5.38, -11.83)], (0.7, 0.7), 1.4),
+    # not in the gerbers, read off the registered photo:
+    "R2": ([(-8.0, -13.87), (-8.0, -12.17)], (0.7, 0.5), 0.7), "cell tab": ([(1.05, -13.5), (-2.55, -13.5)], (0.9, 0.8), 0.8)}
+DOMES = {   # soldered through-hole pads D2.08
+    "ISP": [(8.80, 12.82), (10.77, 10.84), (12.75, 8.87), (6.82, 10.84), (8.80, 8.87), (10.77, 6.89)],
+    "serial": [(-13.5, y) for y in (-7.0, -4.21, -1.41, 1.38, 4.18, 6.97)]}
+DOME_R, DOME_H = 1.04, 1.2
+CELL_R = 12.2                                      # cell holder with its corners (photo)
 
-# --- insulating ring on the PCB rim (first layer 0.2, then 0.08 layers) ---
-RING_LADDER = (0.28, 0.44, 0.60)                   # nominal first; thicker ones if the PCB is loose under the bezel
-RING_T = RING_LADDER[0]
-LIP_BOT = PCB_TOP + RING_T                         # 6.65: bezel lip underside
+# --- PCB seat: a ledge that is part of the case ---
+LEDGE_R0 = 13.6                                    # inner radius of the ledge
+LEDGE_MIN = 0.8                                    # narrower remains are dropped
+PCB_CLR = 0.1                                      # per side: least play
+POCKET_R = PCB_R + PCB_CLR                         # 17.7
+STEP_Z = 4.72                                      # the pocket ends here and opens to the bezel bore
+STEP_CH = 0.24                                     # its lead-in chamfer
+SW_CLR = 0.25                                      # beside the switch body: this stops the board from turning
+SW_FLOOR = 0.56                                    # case floor under the switch (7 layers); 0.22 below the switch
+STUB_FLOOR = 0.40                                  # and under its two cut leads (5 layers), if they stand out
+
+# --- crystal + bezel stack ---
+CRYSTAL_D, CRYSTAL_T = 38.0, 1.0                   # user
+SEAT_H = FIRST + 31 * LAYER                        # 2.68: crystal seat above the lip (RTC 2.54 + 0.14)
+LIP_BOT = PCB_TOP
+CRYSTAL_BOT = LIP_BOT + SEAT_H                     # 7.64
+CRYSTAL_TOP = CRYSTAL_BOT + CRYSTAL_T              # 8.64
+BEZ_TOP = LIP_BOT + FIRST + 44 * LAYER             # 8.68: 0.04 above the crystal
+CLAMP = 0.1                                        # the lip is on the PCB while the 45 deg cones are still this far apart (in z)
 
 # --- thread (right-hand, 45 deg flanks: prints support-free both ways up) ---
-BORE_R = 18.85                                     # female minor; carrier (18.80) and PCB drop through it. V4: 19.15
-TH_P, TH_D, TH_STARTS = 1.5, 0.65, 2               # pitch, tooth depth, starts. V4: 1.0, 0.45, 1
-TH_LEAD = TH_P * TH_STARTS                         # 3.0 per turn. Two starts pull on opposite sides
-TH_MAJOR = BORE_R + TH_D                           # 19.50: female root
-BEZEL_LADDER = PRO["thread"]                       # radial clearances (= axial clearance on 45 deg flanks)
-TH_CLR = BEZEL_LADDER[len(BEZEL_LADDER) // 2]      # the bezel drawn in the assembly / checks
-TH_Z0 = LIP_BOT                                    # male thread runs in from here at 45 deg (6.65)
-SKIRT_CH = 0.1                                     # bed edge of the skirt; the run-in continues its 45 deg line
+TH_P, TH_D = 1.0, 0.5
+TH_CLR = 0.25                                      # radial, as V3 (turned well in PLA)
+BORE_R = 19.3                                      # female minor
+TH_MAJOR = BORE_R + TH_D                           # 19.8: 1.2 of wall behind it
+MALE_R0 = BORE_R - TH_CLR                          # 19.05
+TH_Z0 = LIP_BOT
+SKIRT_CH = 0.1
 TH_SEG = 360
 
-# --- bezel (printed the right way up: every outward step is a 45 deg cone) ---
-BEZ_TOP = CRYSTAL_TOP                              # crystal flush with the top land
-BEZ_R = 19.86                                      # flank radius: 1.14 inside the case flank
-BEZ_SLOPE_H, BEZ_FLANK_H = 0.5, 0.3                # sloped top drops 0.5 to the flank; flank height
-BEZ_LAND = 0.4                                     # flat land around the crystal
-REC_R = CRYSTAL_D / 2 + PRO["crystal"]             # glued crystal recess
-SEAT_R = REC_R - 1.0                               # crystal seat ring (faces up in the print)
+# --- bezel (prints the right way up: every outward step is a 45 deg cone) ---
+REC_R = CRYSTAL_D / 2 + 0.15                       # 19.15: glued crystal recess
+SEAT_R = REC_R - 1.0
 LIP_IN = 16.9                                      # lip on the PCB rim, clear of the pads (16.65)
-LIP_CH = 0.3                                       # chamfer on the lip's inner bed edge
+LIP_CH = 0.3
 LIP_TOP = CRYSTAL_BOT - (SEAT_R - LIP_IN)          # 45 deg cone from the seat down to the lip
-CONE_K = BEZ_R - (BEZ_TOP - BEZ_SLOPE_H - BEZ_FLANK_H)   # 10.79: the 45 deg seat cone is r - z = CONE_K. It is the
-                                                   # flange underside (prints as a 45 deg overhang) and the hard stop
-BEZ_FLUTES = 0                                     # smooth flank (user); e.g. 60 adds grip notches
-MARK_W, MARK_H = 1.5, 0.6                          # radial grooves under the lip: which bezel of the ladder
-
-
-def male_r0(clr):
-    """Root radius of the bezel's thread at a radial clearance."""
-    return BORE_R - clr
-
-
-def th_full(clr):
-    """Share of the ring where a full-depth tooth is engaged: full depth from the end of the run-in up to the cone."""
-    return min(1.0, (th_z1(clr) - (TH_Z0 + SKIRT_CH + TH_D)) / TH_P)
-
-
-def th_z1(clr):
-    """The bezel's thread crest runs into the seat cone here."""
-    return male_r0(clr) + TH_D - CONE_K
-
+BEZ_NECK = 0.85                                    # wall between the crystal recess and the cone underneath
+CONE_K = REC_R - CRYSTAL_BOT + BEZ_NECK * sqrt(2)  # 12.71: bezel cone r - z = CONE_K
+CASE_K = CONE_K + CLAMP                            # 12.81: the case's cone, CLAMP lower
+BEZ_R = 20.3                                       # flank radius
+BEZ_FLANK_H = 0.3
+BEZ_LAND = 0.42                                    # flat land around the crystal (one line)
+TH_Z1 = MALE_R0 + TH_D - CONE_K                    # the thread crest runs into the cone here
+TH_TURNS = (TH_Z1 - (TH_Z0 + SKIRT_CH + TH_D)) / TH_P       # turns at full depth
 
 # --- case ---
-CASE_R = 21.0                                      # MK II
-CASE_BOT = -1.5                                    # floor 1.5 (SLM minimum). V4: 1.0
-FLOOR_CH = 0.5                                     # 45 deg cone in the bore's floor corner: keeps the wall behind the
-                                                   # bowl >= 1.5
-R_BED = 19.6                                       # footprint radius on the bed
-Z_EQ = 4.0                                         # the bowl (quadratic Bezier, leaves the bed at 45 deg, ends vertical)
-                                                   # reaches CASE_R here
-R_STEP = BEZ_R + 0.1                               # case rim inner radius: the seat cone ends here
-Z_RIM = R_STEP - CONE_K                            # 9.17: case top, 0.1 above the bezel's outer joint edge
-SH_A, SH_B = 0.5, 1.6                              # shoulder: quarter ellipse, 0.5 in over the top 1.6 (V4: 0.25)
-Z_SH = Z_RIM - SH_B                                # 7.57
-SLAB = PRO["slab"]                                 # the outer form is a stack of slabs this thick (a binary fraction, so
-                                                   # they stack without gaps): one PLA layer, or 0.02 for metal, where
-                                                   # 0.08 steps would show
+CASE_R = 21.0
+CASE_BOT = -1.44                                   # floor 1.44 (18 layers)
+R_BACK = 17.5                                      # flat back; the flank leaves it tangentially (quarter ellipse) ...
+Z_EQ = 3.6                                         # ... and is vertical here
+R_STEP = BEZ_R + 0.05                              # rim inner radius: the case's cone ends here
+Z_RIM = R_STEP - CASE_K                            # 7.54
+SH_A, SH_B = 0.22, 1.6                             # shoulder: quarter ellipse at the rim
+Z_SH = Z_RIM - SH_B
+LUG_DROP = FIRST + 18 * LAYER                      # 1.64: lug feet below the back
+Z_BED = CASE_BOT - LUG_DROP                        # -3.08
 
 # --- lugs + flush strap shoulder ---
 LUG_IN_X = 10.0                                    # 20 mm strap
 LUG_TIP_Y, LUG_TIP_X = 25.5, 13.4                  # lug-to-lug 51 (MK II)
 LUG_ROOT = (15.6, 14.0)                            # lug outer face runs into the case here
 LUG_FILLET = 3.0                                   # plan-view blend into the round body (at every height)
-BAR_Y, BAR_Z = 23.67, 0.25                         # MK II: 24.07; 0.4 inward keeps 1.1 of metal at the tip
-BAR_HOLE_D = 1.5                                   # used as printed (user: hand tools only); SLM's smallest hole
-LUG_TIP_TOP = BAR_Z + BAR_HOLE_D / 2 + 1.05        # 2.05: tips 3.55 thick
-LUG_ROOT_Y, LUG_ROOT_TOP = 16.5, 6.6               # top arc starts here
+BAR_Y, BAR_Z = 23.8, -0.9                          # spring bar: a 4 mm strap end is level with the lug tips
+BAR_HOLE_D = 1.3                                   # as printed, no drilling
+LUG_TIP_TOP = BAR_Z + BAR_HOLE_D / 2 + 1.15        # 0.9
+LUG_ROOT_Y, LUG_ROOT_TOP = 16.5, 5.0               # top arc starts here
 LUG_CURVE_P = 2.0                                  # top = root - drop * s^p (convex)
+UNDER_Y0, LUG_FOOT = 16.0, 1.5                     # underside: smoothstep from here to a flat foot at the tip
 TIP_ROUND = 0.8
-FACET, FACET_STEPS = 0.9, PRO["facet_steps"]                   # 45 deg facet along the outer top edge of each lug
-FOOT_CH = 0.4                                      # 45 deg chamfer around the lug and shoulder footprint on the bed
-STRAP_T = {12: 4.0, 6: 3.5}                        # leather end thickness tried at each end (user: 3.5-4)
+FACET, FACET_STEPS = 0.9, 10                       # 45 deg facet along the outer top edge of each lug
+UND_R = 0.9                                        # rounding along the outer lower edge of each lug
+STRAP_T = {12: 4.0, 6: 3.5}                        # leather end thickness at each end (user: 3.5-4)
 STRAP_GAP = 0.3
-SHOULDER_Y = {k: round(BAR_Y - t / 2 - STRAP_GAP, 2) for k, t in STRAP_T.items()}   # 21.37 / 21.62
+SHOULDER_Y = {k: round(BAR_Y - t / 2 - STRAP_GAP, 2) for k, t in STRAP_T.items()}
 
-# --- crown: cap (metal in the end) + PLA sleeve glued into it, press fit on the PTS647 button ---
-HOLE_D = 4.8                                       # wall hole (teardrop, flat-topped); SLM holes come out up to 0.5 small
-HOLE_FLAT = 1.15                                   # teardrop cut off at 1.15 r above the axis (a short bridge)
-SLEEVE_D = 3.7
-SOCKET_LADDER = (2.4, 2.3, 2.2, 2.1, 2.0, 1.9)     # 1 notch = D2.4, the V3 crown that was slightly loose on the PTS647
-                                                   # (D3.8 and D2.4 sockets printed true at 0.08 mm layers). One sleeve
-                                                   # per size, 1-6 notches in its end: use the snug one
-SOCKET_D = SOCKET_LADDER[0]                        # drawn in the assembly / checks (clear of the modelled stem)
-RECESS_R = 20.4                                    # stop face: flat bottom of the dished recess in the flank
-RECESS_D = 8.0                                     # recess at the stop face (cap + 0.4 per side), opening at 45 deg
-CAP_R0 = RECESS_R + SW_TRAVEL                      # cap inner face at rest (the switch spring sets it)
-SLEEVE_END_R = 17.8                                # sleeve inner end at rest (0.45 off the switch body at full press)
-SOCKET_END_R = SW_TIP_R + SW_TIP_SPARE             # 22.0: sleeve outer end
-POCKET_GAP = 0.1                                   # glue gap between the sleeve end and the pocket floor
-POCKET_D = SLEEVE_D + 2 * PRO["pocket"]            # cap pocket for the sleeve
-CAP_ROOF = 1.5
-CAP_D = 7.2                                        # 1.5 wall around the metal pocket (4.2). V4: 6.0, one piece
-CAP_L = SOCKET_END_R + POCKET_GAP + CAP_ROOF - CAP_R0     # 2.95
-CAP_FLUTES, FLUTE_D, FLUTE_CUT = 9, 1.6, 0.45      # flutes 1.4 wide, 1.1 between them (SLM detail >= 1.0)
-SHEET_T, SHEET_PITCH = 0.2, 8.0                    # the sleeves print standing on one first-layer sheet; cut them off
+# --- PETG cradle ---
+CRADLE_TOP = 0.2                                   # it follows the flank up to here; above, the flank is steeper than 45 deg
+CRADLE_MIN = 0.42                                  # thinner crescents are left out (one line)
+TAB = (5.0, 8.0, 1.24)                             # pull tab at 9 o'clock: past the case, wide, thick
 
-# --- carrier (PCB holder / liner / springs) ---
-CARRIER_CLR = 0.05                                 # per side in the bore (V3: 0.2, loose). A split ring: squeeze it in
-SLEEVE_IN = PCB_R + 0.15                           # 17.75: centres the PCB (V3: 0.2)
-SLEEVE_OUT = BORE_R - CARRIER_CLR                  # 18.80
-SLEEVE_TOP = PCB_BOT + 1.1                         # 5.9: below the bezel lip
-CAR_CH = 0.55                                      # bottom outer chamfer (clears the floor-corner cone)
-SEAT_Z = PCB_BOT - 0.35                            # rigid seat; leaves hold the PCB 0.35 above it
-LEAF_FREE = 0.7                                    # leaf tip above the seat, free
-LEAF_TIP_Z = SEAT_Z + LEAF_FREE
-LEAF_T, LEAF_W, LEAF_R = 0.6, 1.2, 16.55
-LEAF_ROOT_Z = LEAF_TIP_Z - 4.15                    # same leaf as V1
-LEAF_ANGLES_TRY = (50.0, 135.0, 180.0, 225.0)
-LEDGE_R0 = 15.4
-LEDGE_OPEN = 0.25                                  # drop ledge slivers < 0.5 mm (do not print)
-KEY_ANG, KEY_W = 180.0, 2.0                        # anti-rotation key at 9 o'clock
-GROOVE_R = BORE_R + 0.6                            # key slot root (19.45: 1.5 of wall left)
-KEY_Z0 = 2.0                                       # the slot starts above the bowl's narrow part
-KEY_R_OUT = GROOVE_R - 0.25
-WINDOW_HW_MM = SLEEVE_D / 2 + 0.5                  # carrier window half-width at 3 o'clock (crown sleeve, stem)
-SW_CLR = 0.4                                       # carrier ledge clearance around the switch body
+# --- crown: one piece, straight socket, press fit on the switch rod ---
+HOLE_D, HOLE_FLAT = 4.3, 1.15                      # wall hole (teardrop, flat-topped)
+SLEEVE_D = 3.6
+SOCKET_LADDER = (2.25, 2.20, 2.15, 2.10)           # 1-4 notches. V3's 2.40 was slightly loose; the rod is 2.15-2.22
+SOCKET_D = SOCKET_LADDER[0]
+RECESS_R = 20.1                                    # stop face in the flank
+CAP_D = 5.8
+RECESS_D = CAP_D + 0.8
+CAP_R0 = RECESS_R + SW_TRAVEL                      # 20.35: cap inner face at rest
+SLEEVE_END_R = 17.35                               # sleeve's inner end at rest: 0.2 off the switch at full press
+SOCKET_END_R = SW_TIP_R + 0.4                      # 21.0: the rod may be 0.4 longer than measured
+CAP_L = FIRST + 28 * LAYER                         # 2.44
+CAP_FLUTES, FLUTE_D, FLUTE_CUT = 12, 1.0, 0.3
 
-# --- PETG interface coupon ---
-IF_T = 0.16                                        # PETG sheet: 2 layers at 0.08, zero gap to the part above
-IF_DROP = 0.2 + 18 * 0.08                          # 1.64: the bar's underside rises this far from its foot (V3's lug
-                                                   # drop was 1.6). On a layer boundary (first layer 0.2, then 0.08):
-                                                   # a face at mid-layer height slices to an empty layer
-
-RINGS = [f"ring_t{t:.2f}".replace(".", "p") for t in RING_LADDER]                 # ring_t0p28 ...
-BEZELS = [f"bezel_c{c:.2f}".replace(".", "p") for c in BEZEL_LADDER] if PROCESS == "slm" else ["bezel"]
-JLC = PRINT / "jlc"                                # metal STLs; JLC3DP takes one part per file
-OUTDIR = JLC if PROCESS == "slm" else PRINT
-OUT = {k: OUTDIR / (f"{k}_metal_{VER}" if PROCESS == "slm" else f"{k}_{VER}") for k in ["case", "carrier", "crystal_dummy", "thread_coupon", "crown_cap",
-                                          "crown_sleeves"] + BEZELS + RINGS}
-PLATES = {   # one lab order (colour and material are asked at order time)
-    "black": ("#1A1A1C", "PLA, black", ["case", "bezel", "carrier", "crown_cap", "crown_sleeves"] + RINGS)}
-COUPON_3MF = PRINT / f"interface_coupon_{VER}.3mf"  # two-filament project: slot 1 PLA, slot 2 PETG
-LAYER_H = "0.08"                                  # finest Bambu profile for a 0.4 nozzle
-WALLS = "3"
+NOTCH_CROWNS = [f"crown_s{d:.2f}".replace(".", "p") for d in SOCKET_LADDER]
+PLATES = {"black": [("#1A1A1C", "black PLA", ["case"]), ("#3A3A3E", "PETG", ["cradle"])],
+          "gray": [("#B9BCC0", "light gray PLA", ["bezel"] + NOTCH_CROWNS)]}
+SETTINGS = {"layer_height": "0.08", "wall_loops": "3", "wall_generator": "arachne", "sparse_infill_density": "100%",
+            "sparse_infill_pattern": "zig-zag",      # the default pattern is refused at 100 %
+            "interface_shells": "1"}
 
 
 # ---------- helpers ----------
@@ -352,16 +271,6 @@ def ncs(polys):
     return CrossSection([[tuple(p) for p in poly] for poly in polys], FillRule.NonZero)
 
 
-def annulus_cs(r0, r1):
-    return CrossSection.circle(r1, 360) - CrossSection.circle(r0, 360)
-
-
-def sector_cs(r0, r1, a0, a1, n=48):
-    a = np.radians(np.linspace(a0, a1, n))
-    pts = [(r1 * cos(t), r1 * sin(t)) for t in a] + [(r0 * cos(t), r0 * sin(t)) for t in a[::-1]]
-    return ncs([pts])
-
-
 def rect_cs(x0, y0, x1, y1):
     return ncs([[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]])
 
@@ -426,14 +335,13 @@ def tooth(u):
 
 
 def thread_solid(r0, z0, z1):
-    """Right-hand threaded cylinder r <= r0 + tooth(z - LEAD*theta/2pi), as a twisted extrusion (TH_STARTS teeth around
-    the section). The phase is global (independent of z0), so the male and the female void (r0 larger by the
-    clearance) mesh."""
+    """Right-hand threaded cylinder r <= r0 + tooth(z - P*theta/2pi), as a twisted extrusion. The phase is global
+    (independent of z0), so the male and the female void (r0 larger by the clearance) mesh."""
     th = np.linspace(0, 2 * np.pi, TH_SEG, endpoint=False)
-    r = r0 + tooth(-TH_LEAD * th / (2 * np.pi) + z0)
+    r = r0 + tooth(-TH_P * th / (2 * np.pi) + z0)
     cs = CrossSection([np.c_[r * np.cos(th), r * np.sin(th)]])
     h = z1 - z0
-    return Manifold.extrude(cs, h, n_divisions=max(2, int(h / 0.04)), twist_degrees=360 * h / TH_LEAD).translate([0, 0, z0])
+    return Manifold.extrude(cs, h, n_divisions=max(2, int(h / 0.04)), twist_degrees=360 * h / TH_P).translate([0, 0, z0])
 
 
 def cone_m(r_bot, r_top, z0, z1):
@@ -441,117 +349,49 @@ def cone_m(r_bot, r_top, z0, z1):
     return Manifold.cylinder(z1 - z0, r_bot, r_top, TH_SEG).translate([0, 0, z0])
 
 
-# ---------- carrier geometry ----------
-def mk2_ledge_cs():
-    """MK II PCB-ledge footprint (material present at every height of the cavity), grown 0.25 so it
-    fuses with the sleeve, clipped to the carrier band."""
-    acc = None
-    for z in (0.3, 1.0, 2.0, 3.0, 4.0, 4.6):
-        s = MK2_BODY.slice(z) ^ annulus_cs(15.2, 17.85)
-        acc = s if acc is None else acc ^ s
-    acc = acc.offset(0.25, JoinType.Round, circular_segments=SEG).simplify(0.01)
-    return acc ^ annulus_cs(LEDGE_R0, SLEEVE_IN + 0.15)
+# ---------- PCB ledge ----------
+def part_cs(name, grow=0.0):
+    """Footprint of a part under the PCB: hull of its pads, grown."""
+    pts, (hx, hy), _ = PARTS[name]
+    return CrossSection.batch_hull([rect_cs(x - hx, y - hy, x + hx, y + hy) for x, y in pts]).offset(
+        grow, JoinType.Round, circular_segments=32)
 
 
-LEDGE_CS = mk2_ledge_cs()
+def dome_cs(grow=0.0):
+    return CrossSection.batch_boolean([CrossSection.circle(DOME_R + grow, 48).translate(p)
+                                       for ps in DOMES.values() for p in ps], OpType.Add)
 
 
-def leaf_local(phi):
-    """Leaf-spring footprints at angle phi: (pocket corner pts, leaf (s, z) outline)."""
-    u = np.array([cos(radians(phi)), sin(radians(phi))])
-    t = np.array([-sin(radians(phi)), cos(radians(phi))])
-    run = LEAF_TIP_Z - LEAF_ROOT_Z
-    w = LEAF_T * sqrt(2)                                     # horizontal thickness of a 45 deg leaf
-    s0 = -(run + w) / 2
-    pocket_s = (s0 - 0.4, s0 + run + w + 0.7)                # room for the tip to move forward
-    pocket_r = (LEDGE_R0 - 1.0, LEAF_R + LEAF_W / 2 + 0.25)   # open toward the centre (notch)
-    pk = [tuple(rr * u + ss * t) for rr, ss in ((pocket_r[0], pocket_s[0]), (pocket_r[1], pocket_s[0]),
-                                                (pocket_r[1], pocket_s[1]), (pocket_r[0], pocket_s[1]))]
-    leaf = [(s0, LEAF_ROOT_Z - 0.05), (s0 + w, LEAF_ROOT_Z - 0.05), (s0 + w + run, LEAF_TIP_Z),
-            (s0 + run, LEAF_TIP_Z)]
-    return pk, leaf
+def switch_cs(clr=0.0, r0=SW_BACK, r1=SW_FRONT):
+    return rect_cs(r0, SW_Y - SW_W / 2 - clr, r1, SW_Y + SW_W / 2 + clr)
 
 
-def leaf_angles():
-    """Pick 4 leaf positions whose pocket (+0.5 margin) lies inside the MK II ledge footprint."""
-    out = []
-    for phi0 in LEAF_ANGLES_TRY:
-        for d in (0, 4, -4, 8, -8, 12, -12, 16, -16):
-            phi = phi0 + d
-            u = np.array([cos(radians(phi)), sin(radians(phi))])
-            t = np.array([-sin(radians(phi)), cos(radians(phi))])
-            pk, _ = leaf_local(phi)
-            ss = [float(np.dot(np.array(q), t)) for q in pk]
-            foot = [tuple(rr * u + sv * t) for rr, sv in ((LEDGE_R0 + 0.2, min(ss) - 0.6), (17.45, min(ss) - 0.6),
-                                                          (17.45, max(ss) + 0.6), (LEDGE_R0 + 0.2, max(ss) + 0.6))]
-            if (ncs([foot]) - LEDGE_CS).area() < 0.05:
-                out.append(phi0 + d)
-                break
-        else:
-            raise RuntimeError(f"no room for a leaf near {phi0} deg")
-    return out
+def keepouts_cs():
+    return CrossSection.batch_boolean([part_cs(n, KO_CLR) for n in PARTS] + [dome_cs(KO_CLR)], OpType.Add)
 
 
-LEAF_ANGLES = leaf_angles()
-WINDOW_HW = ang(WINDOW_HW_MM, SLEEVE_IN)
+def rounded_open(cs, w):
+    """Drop what is narrower than w, round the corners left."""
+    return cs.offset(-w / 2, JoinType.Round, circular_segments=32).offset(w / 2, JoinType.Round, circular_segments=32)
 
 
-def switch_box_cs(clr):
-    return rect_cs(SW_BACK - clr, SW_Y - SW_W / 2 - clr, SW_FRONT + clr, SW_Y + SW_W / 2 + clr)
+def ledge_cs(z):
+    """Ledge at height z (it runs into the wall): full below the pockets, cut around the parts above."""
+    cs = CrossSection.circle(CASE_R - 1, 360) - CrossSection.circle(LEDGE_R0, 360)
+    if z > PCB_BOT - KO_DEPTH:
+        cs = rounded_open(cs - keepouts_cs(), LEDGE_MIN)
+        cs = cs.offset(-0.03, JoinType.Round, circular_segments=32).offset(0.03, JoinType.Round, circular_segments=32)
+        cs = CrossSection.compose([p for p in cs.decompose() if np.abs(p.bounds()).max() > 18.5])   # no loose pillars
+    return cs
 
 
-def carrier_ledge_cs():
-    """MK II ledge footprint minus the carrier's full-height cuts (window, switch), opened so no feature thinner
-    than 2 * LEDGE_OPEN is left (it would not print), clipped back to the ledge band."""
-    cut = sector_cs(SLEEVE_IN - 0.6, SLEEVE_OUT + 0.6, -WINDOW_HW, WINDOW_HW) + switch_box_cs(SW_CLR)
-    cs = (LEDGE_CS + annulus_cs(SLEEVE_IN, SLEEVE_OUT)) - cut.offset(0.05, JoinType.Miter)
-    cs = cs.offset(-LEDGE_OPEN, JoinType.Round, circular_segments=SEG).offset(
-        LEDGE_OPEN, JoinType.Round, circular_segments=SEG)
-    return (cs ^ LEDGE_CS).simplify(0.02)
-
-
-# ---------- parts ----------
-def carrier_part():
-    body = revolve_rz([(SLEEVE_IN, 0), (SLEEVE_OUT - CAR_CH, 0), (SLEEVE_OUT, CAR_CH), (SLEEVE_OUT, SLEEVE_TOP),
-                       (SLEEVE_IN + 0.3, SLEEVE_TOP), (SLEEVE_IN, SLEEVE_TOP - 0.3)])
-    body = body + Compound(cs_to_parts(carrier_ledge_cs(), 0, SEAT_Z))
-    k0, r0 = KEY_Z0 + 0.2, SLEEVE_OUT - 0.3
-    key = sector(r0, KEY_R_OUT, KEY_ANG - ang(KEY_W / 2, SLEEVE_OUT), KEY_ANG + ang(KEY_W / 2, SLEEVE_OUT), k0, SLEEVE_TOP)
-    body = body + (key & revolve_rz([(r0 - 1, k0), (r0, k0), (KEY_R_OUT + 1, k0 + KEY_R_OUT + 1 - r0),   # 45 deg underside
-                                     (KEY_R_OUT + 1, SLEEVE_TOP + 1), (r0 - 1, SLEEVE_TOP + 1)]))
-    cuts = [sector(SLEEVE_IN - 0.6, SLEEVE_OUT + 0.6, -WINDOW_HW, WINDOW_HW, -1, SLEEVE_TOP + 1)]
-    for phi in LEAF_ANGLES:
-        pk, _ = leaf_local(phi)
-        cuts.append(prism(pk, LEAF_ROOT_Z, SEAT_Z + 1))
-    body = body - Compound(cuts)
-    leaves = []
-    for phi in LEAF_ANGLES:                              # leaf springs (45 deg planks in the pockets)
-        _, leaf = leaf_local(phi)
-        leaves.append(Rot(0, 0, phi) * (Pos(LEAF_R, 0, 0) * prism_yz(leaf, -LEAF_W / 2, LEAF_W / 2)))
-    body = body + Compound(leaves)
-    solids = sorted(body.solids(), key=lambda x: -x.volume)
-    if len(solids) > 1:
-        print(f"  carrier: dropped {len(solids) - 1} loose sliver(s), {sum(x.volume for x in solids[1:]):.2f} mm3")
-    return solids[0]
-
-
-# ---------- case outer form: a stack of slabs, one outline per layer ----------
-def _bowl():
-    """Lower flank (z, r): quadratic Bezier from the bed footprint, leaving at 45 deg, to vertical at Z_EQ. Its
-    tangent only turns from 45 deg to vertical, so it prints without support."""
-    t = np.linspace(0, 1, 400)
-    p = ((R_BED, CASE_BOT), (CASE_R, CASE_BOT + CASE_R - R_BED), (CASE_R, Z_EQ))
-    w = ((1 - t) ** 2, 2 * t * (1 - t), t ** 2)
-    return sum(wi * pi[1] for wi, pi in zip(w, p)), sum(wi * pi[0] for wi, pi in zip(w, p))
-
-
-BOWL_Z, BOWL_R = _bowl()
-
-
+# ---------- case outer form: one outline per print layer ----------
 def flank_r(z):
-    """Outer radius of the round body at height z: bowl, vertical band, quarter-ellipse shoulder."""
+    """Outer radius of the round body: quarter ellipse from the flat back, vertical band, quarter-ellipse shoulder."""
+    if z <= CASE_BOT:
+        return R_BACK
     if z <= Z_EQ:
-        return float(np.interp(z, BOWL_Z, BOWL_R))
+        return R_BACK + (CASE_R - R_BACK) * sqrt(1 - ((Z_EQ - z) / (Z_EQ - CASE_BOT)) ** 2)
     if z <= Z_SH:
         return CASE_R
     u = min(1.0, (z - Z_SH) / SH_B)
@@ -559,8 +399,7 @@ def flank_r(z):
 
 
 def lug_top(y):
-    """Top height of a lug (and of the strap shoulder) at |y|: flat to the root, a convex arc down to the tip,
-    the tip rounded."""
+    """Top height of a lug (and of the strap shoulder) at |y|: a convex arc down to the tip, the tip rounded."""
     y = np.asarray(y, float)
     y1 = LUG_TIP_Y - TIP_ROUND
     s = np.clip((y - LUG_ROOT_Y) / (y1 - LUG_ROOT_Y), 0, 1)
@@ -569,21 +408,24 @@ def lug_top(y):
     return top - (TIP_ROUND - np.sqrt(TIP_ROUND ** 2 - d ** 2))
 
 
-_LUG_Y = np.linspace(LUG_ROOT_Y, LUG_TIP_Y, 2000)
-_LUG_T = lug_top(_LUG_Y)
+def lug_under(y):
+    """Underside height at |y|: level with the back, then a smoothstep down to the flat foot at the tip."""
+    s = np.clip((np.asarray(y, float) - UNDER_Y0) / (LUG_TIP_Y - LUG_FOOT - UNDER_Y0), 0, 1)
+    return CASE_BOT - LUG_DROP * (3 * s ** 2 - 2 * s ** 3)
 
 
-def lug_reach(h):
-    """Largest |y| where the lug top is still at or above height h (None above the root)."""
-    if h > LUG_ROOT_TOP:
-        return None
-    if h <= _LUG_T[-1]:
-        return LUG_TIP_Y
-    return float(np.interp(h, _LUG_T[::-1], _LUG_Y[::-1]))
+_Y = np.linspace(10.0, LUG_TIP_Y, 4000)
+_TOP, _UND = lug_top(_Y), lug_under(_Y)
+
+
+def y_range(h_top, h_und):
+    """|y| from where the underside is at or below h_und to where the top is still at or above h_top."""
+    ok = _Y[(_TOP >= h_top) & (_UND <= h_und + 1e-9)]
+    return (float(ok[0]), float(ok[-1])) if len(ok) else None
 
 
 def _lug_plans():
-    """[(d, plan of the +x +y lug with its outer edge moved in by d)] for the facet steps; tip corners rounded."""
+    """[(d, plan of the +x +y lug with its outer edge moved in by d)] for the edge steps; tip corners rounded."""
     lug = ncs([[(LUG_IN_X, 10.0), (LUG_IN_X, LUG_TIP_Y), (LUG_TIP_X, LUG_TIP_Y), LUG_ROOT, (LUG_ROOT[0], 10.0)]])
     lug = lug.offset(-TIP_ROUND, JoinType.Round, circular_segments=48).offset(TIP_ROUND, JoinType.Round,
                                                                               circular_segments=48)
@@ -606,201 +448,176 @@ def four(cs):
 
 
 def lug_cs(z):
-    """Section of the four lugs at height z (None above them). The facet: material d inside the outer edge
-    (d < FACET) stops FACET - d below the top."""
+    """Section of the four lugs at height z (None where there are none). Material d inside the outer edge stops FACET - d
+    below the top (45 deg facet) and starts above the underside by a quarter circle of UND_R."""
     acc = []
     for d, plan in LUG_PLANS:
-        y = lug_reach(z + FACET - d)
-        if y is not None and y > 10.05:
-            acc.append(plan ^ rect_cs(0, 9.0, 30, y))
+        u = max(0.0, 1 - d / UND_R)
+        r = y_range(z + max(0.0, FACET - d), z - UND_R * (1 - sqrt(1 - u * u)))
+        if r and r[1] > 10.05:
+            acc.append(plan ^ rect_cs(0, r[0], 30, r[1]))
     return four(CrossSection.batch_boolean(acc, OpType.Add)) if acc else None
 
 
 def shoulder_cs(z):
     """Section of the two flush strap shoulders (between the lugs, up to the strap end) at height z."""
-    y = lug_reach(z)
-    out = None
+    r, out = y_range(z, z), None
     for sign, key in ((1, 12), (-1, 6)):
-        if y is None or min(y, SHOULDER_Y[key]) <= 10.05:
+        if r is None or min(r[1], SHOULDER_Y[key]) <= r[0] + 0.05:
             continue
-        r = rect_cs(-LUG_IN_X - 0.5, 10.0, LUG_IN_X + 0.5, min(y, SHOULDER_Y[key]))
-        r = r if sign > 0 else r.mirror([0, 1])
-        out = r if out is None else out + r
+        s = rect_cs(-LUG_IN_X - 0.5, r[0], LUG_IN_X + 0.5, min(r[1], SHOULDER_Y[key]))
+        s = s if sign > 0 else s.mirror([0, 1])
+        out = s if out is None else out + s
     return out
 
 
 def outline_at(z):
-    """(outline of the case at height z, key): round body + lugs blended with R LUG_FILLET + strap shoulders, the
-    lug / shoulder footprint chamfered FOOT_CH on the bed. key is the radius where the outline is a plain circle
-    (equal neighbours are merged into one slab), else None."""
-    r = flank_r(z)
-    body = CrossSection.circle(r, 240)
+    """Outline of the case at height z: round body + lugs blended with R LUG_FILLET + strap shoulders."""
+    body = CrossSection.circle(flank_r(z), 240) if z > CASE_BOT else CrossSection()
     lugs = lug_cs(z)
     if lugs is None:
-        return body, round(r, 6)
+        return body
     plan = (body + lugs).offset(LUG_FILLET, JoinType.Round, circular_segments=96).offset(
-        -LUG_FILLET, JoinType.Round, circular_segments=96)
+        -LUG_FILLET, JoinType.Round, circular_segments=96) if z > CASE_BOT else lugs
     sh = shoulder_cs(z)
     if sh is not None:
         plan = plan + sh
-    foot = FOOT_CH - (z - CASE_BOT)
-    if foot > 0:
-        plan = plan.offset(-foot, JoinType.Miter, miter_limit=2.0) + body
-    return plan.simplify(0.004), None
+    return plan.simplify(0.004)
 
 
-def case_outer():
-    """Outer form as one solid: slabs SLAB thick from the bed up, each with the outline at its mid-height."""
-    n = int(np.ceil((Z_RIM - CASE_BOT) / SLAB))
-    edges = [CASE_BOT + k * SLAB for k in range(n)] + [Z_RIM]
-    slabs, run = [], None                                    # run = [z0, z1, outline, key]
-    for z0, z1 in zip(edges[:-1], edges[1:]):
-        cs, key = outline_at((z0 + z1) / 2)
-        if run and key is not None and key == run[3]:
-            run[1] = z1
+def layer_edges(z_top):
+    """Print-layer boundaries from the bed to z_top, in units of LAYER (exact binary fractions, so slabs meet)."""
+    top, edges = (z_top - Z_BED) / LAYER, [0.0, FIRST / LAYER]
+    while edges[-1] + 1 < top - 1e-6:
+        edges.append(edges[-1] + 1)
+    return edges + [round(top * 1024) / 1024]
+
+
+def to_z(u):
+    return Z_BED + u * LAYER
+
+
+EDGES = layer_edges(Z_RIM)
+OUTLINES = [(a, b, outline_at(to_z((a + b) / 2))) for a, b in zip(EDGES[:-1], EDGES[1:])]
+
+
+def stack(slabs):
+    """[(u0, u1, outline)] in layer units -> one solid in mm."""
+    s = [Manifold.extrude(cs, b - a).translate([0, 0, a]) for a, b, cs in slabs if not cs.is_empty()]
+    return Manifold.batch_boolean(s, OpType.Add).scale([1, 1, LAYER]).translate([0, 0, Z_BED])
+
+
+def cradle():
+    """PETG under the case: on every layer the outlines of all layers above (up to CRADLE_TOP) minus the case itself, plus
+    a pull tab. Crescents thinner than one line are left out."""
+    need, out = CrossSection(), []
+    tab = rect_cs(-CASE_R - TAB[0], -TAB[1] / 2, -R_BACK, TAB[1] / 2)
+    for a, b, cs in reversed(OUTLINES):
+        if to_z(a) >= CRADLE_TOP:
             continue
-        if run:
-            slabs.append(Manifold.extrude(run[2], run[1] - run[0]).translate([0, 0, run[0]]))
-        run = [z0, z1, cs, key]
-    slabs.append(Manifold.extrude(run[2], run[1] - run[0]).translate([0, 0, run[0]]))
-    return Manifold.batch_boolean(slabs, OpType.Add)
-
-
-def key_slot(z0, z1):
-    hw = ang(KEY_W / 2 + SLIDE, BORE_R)
-    return sector(BORE_R - 0.4, GROOVE_R, KEY_ANG - hw, KEY_ANG + hw, z0, z1)
+        need = need + cs
+        s = need + tab if to_z(b) <= Z_BED + TAB[2] + 1e-6 else need
+        s = s - cs
+        s = s.offset(-CRADLE_MIN / 2, JoinType.Round, circular_segments=32).offset(CRADLE_MIN / 2, JoinType.Round,
+                                                                                   circular_segments=32) - cs
+        parts = [p for p in s.decompose() if p.area() > 0.4]
+        if parts:
+            out.append((a, b, CrossSection.compose(parts)))
+    m = stack(out)
+    pieces = sorted(m.decompose(), key=lambda p: -p.volume())
+    if len(pieces) > 1:
+        print(f"  cradle: dropped {len(pieces) - 1} loose sliver(s), {sum(p.volume() for p in pieces[1:]):.2f} mm3")
+    return pieces[0]
 
 
 def case_cutters():
-    """B-rep cutters. Above the insulating ring the bore is left 0.3 small: the thread void cuts it. The 45 deg seat cone
-    (r - z = CONE_K) runs from the thread out to the rim."""
-    sw = SW_W / 2 + 0.5
-    cut = {"bore": revolve_rz([(0, 0), (BORE_R - FLOOR_CH, 0), (BORE_R, FLOOR_CH), (BORE_R, TH_Z0 - 0.05),
-                               (BORE_R - 0.3, TH_Z0 - 0.05), (BORE_R - 0.3, BORE_R - 0.3 - CONE_K),
-                               (R_STEP, Z_RIM), (R_STEP, Z_RIM + 1), (0, Z_RIM + 1)]),
-           "key": key_slot(KEY_Z0, Z_RIM + 1),
-           "hole": teardrop_x(HOLE_D, BORE_R - 1.0, CASE_R + 2, SW_Y, Z_CROWN, HOLE_FLAT),
-           "recess": revolve_x([(RECESS_R, 0), (RECESS_R, RECESS_D / 2), (RECESS_R + 3, RECESS_D / 2 + 3),
-                                (RECESS_R + 3, 0)], SW_Y, Z_CROWN),
-           "relief": prism([(SW_BACK - 0.5, SW_Y - sw), (SW_FRONT + 0.5, SW_Y - sw), (SW_FRONT + 0.5, SW_Y + sw),
-                            (SW_BACK - 0.5, SW_Y + sw)], -SW_RELIEF, 0.01)}
+    """Everything cut out of the outer form except the thread (manifolds)."""
+    box = lambda cs, z0, z1: Manifold.extrude(cs, z1 - z0).translate([0, 0, z0])
+    zk = PCB_BOT - KO_DEPTH
+    room = CrossSection.circle(18.5, 360)                  # inside the ledge band, so no edges coincide
+    sw = switch_cs(SW_CLR, SW_BACK - 0.8, SW_FRONT + 0.3)
+    slot_hw = SLEEVE_D / 2 + 0.5
+    cut = {"room": box(room - ledge_cs(0.0), 0, zk + 0.01) + box(room - ledge_cs(PCB_BOT - 0.1), zk, PCB_BOT + 0.01),
+           # PCB pocket, step, bore; above the PCB the bore is left 0.3 small: the thread void cuts it. Then the cone
+           "bore": to_manifold(revolve_rz([(0, PCB_BOT), (POCKET_R, PCB_BOT), (POCKET_R, STEP_Z - STEP_CH),
+                                           (POCKET_R + STEP_CH, STEP_Z), (BORE_R, STEP_Z), (BORE_R, TH_Z0 - 0.1),
+                                           (BORE_R - 0.3, TH_Z0 - 0.1), (BORE_R - 0.3, BORE_R - 0.3 - CASE_K),
+                                           (R_STEP, Z_RIM), (R_STEP, Z_RIM + 1), (0, Z_RIM + 1)])),
+           "switch": box(sw, CASE_BOT + SW_FLOOR, PCB_BOT + 0.01)
+                     + box(switch_cs(SW_CLR, SW_BACK - 0.6, SW_BACK + 1.0), CASE_BOT + STUB_FLOOR, 0),
+           "slot": box(rect_cs(SW_FRONT, SW_Y - slot_hw, BORE_R, SW_Y + slot_hw), Z_CROWN, STEP_Z + 0.01),
+           "hole": to_manifold(teardrop_x(HOLE_D, SW_FRONT, CASE_R + 2, SW_Y, Z_CROWN, HOLE_FLAT)),
+           "recess": to_manifold(revolve_x([(RECESS_R, 0), (RECESS_R, RECESS_D / 2), (RECESS_R + 3, RECESS_D / 2 + 3),
+                                            (RECESS_R + 3, 0)], SW_Y, Z_CROWN))}
     k = 0
     for sy in (1, -1):
         for x0, x1 in ((LUG_IN_X - 0.5, LUG_TIP_X + 3), (-LUG_TIP_X - 3, -LUG_IN_X + 0.5)):
-            cut[f"bar{k}"] = rod_x(BAR_HOLE_D, x0, x1, sy * BAR_Y, BAR_Z)
+            cut[f"bar{k}"] = to_manifold(rod_x(BAR_HOLE_D, x0, x1, sy * BAR_Y, BAR_Z))
             k += 1
     return cut
 
 
 def case_part():
-    """Manifold only (no STEP): slab-stack outer form, minus the B-rep cutters, minus the female thread."""
-    cut = Manifold.batch_boolean([to_manifold(c) for c in case_cutters().values()], OpType.Add)
-    void = thread_solid(BORE_R, TH_Z0 - 0.15, TH_MAJOR - CONE_K + 0.3)
-    return case_outer() - cut - void
+    """Mesh only (no STEP): slab-stack outer form minus the cutters minus the female thread."""
+    void = thread_solid(BORE_R, TH_Z0 - 0.15, TH_MAJOR - CASE_K + 0.3)
+    return stack(OUTLINES) - Manifold.batch_boolean(list(case_cutters().values()), OpType.Add) - void
 
 
-def bezel_brep(clr=TH_CLR, marks=0):
-    """Bezel without the thread. Profile from the lip (on the bed) outward: skirt, 45 deg flange cone (the seat),
-    short flank, sloped top, land, crystal recess, seat, 45 deg inner cone back down to the lip. `marks` grooves under
-    the lip tell the bezels of the ladder apart."""
-    r0 = male_r0(clr)
-    body = revolve_rz([(LIP_IN + LIP_CH, LIP_BOT), (r0 - SKIRT_CH, LIP_BOT), (r0, LIP_BOT + SKIRT_CH),
-                       (r0, r0 - CONE_K), (BEZ_R, BEZ_R - CONE_K), (BEZ_R, BEZ_TOP - BEZ_SLOPE_H),
-                       (REC_R + BEZ_LAND, BEZ_TOP), (REC_R, BEZ_TOP), (REC_R, CRYSTAL_BOT), (SEAT_R, CRYSTAL_BOT),
+# ---------- bezel ----------
+def bezel_brep():
+    """Bezel without the thread: lip (on the bed), skirt, 45 deg cone, short flank, rounded top, land, crystal recess,
+    seat, 45 deg inner cone back down to the lip."""
+    r0, r1, h = MALE_R0, REC_R + BEZ_LAND, BEZ_R - CONE_K + BEZ_FLANK_H
+    dome = [(r1 + (BEZ_R - r1) * cos(a), h + (BEZ_TOP - h) * sin(a)) for a in np.linspace(0, pi / 2, 16)]
+    return revolve_rz([(LIP_IN + LIP_CH, LIP_BOT), (r0 - SKIRT_CH, LIP_BOT), (r0, LIP_BOT + SKIRT_CH), (r0, r0 - CONE_K),
+                       (BEZ_R, BEZ_R - CONE_K)] + dome + [(REC_R, BEZ_TOP), (REC_R, CRYSTAL_BOT), (SEAT_R, CRYSTAL_BOT),
                        (LIP_IN, LIP_TOP), (LIP_IN, LIP_BOT + LIP_CH)])
-    hw = ang(MARK_W / 2, LIP_IN)
-    cuts = [sector(LIP_IN - 0.5, r0 - 0.5, 15 * k - hw, 15 * k + hw, LIP_BOT - 1, LIP_BOT + MARK_H) for k in range(marks)]
-    if BEZ_FLUTES:
-        cuts += [disc((BEZ_R + 0.15) * cos(2 * np.pi * k / BEZ_FLUTES), (BEZ_R + 0.15) * sin(2 * np.pi * k / BEZ_FLUTES),
-                      0.7, BEZ_R - CONE_K + 0.1, BEZ_TOP + 1, 16) for k in range(BEZ_FLUTES)]
-    return body - Compound(cuts) if cuts else body
 
 
-def bezel_part(clr=TH_CLR, marks=0):
-    b = bezel_brep(clr, marks)
-    r0, z1 = male_r0(clr), th_z1(clr)
-    th = thread_solid(r0 - 0.02, TH_Z0, z1) - cone_m(r0 - 0.4, r0 - 0.4, TH_Z0 - 1, z1 + 1)
-    th = th ^ cone_m(r0 - SKIRT_CH, r0 - SKIRT_CH + (z1 - TH_Z0) + 0.5, TH_Z0, z1 + 0.5)   # 45 deg run-in
+def bezel_part():
+    b, r0 = bezel_brep(), MALE_R0
+    th = thread_solid(r0 - 0.02, TH_Z0, TH_Z1) - cone_m(r0 - 0.4, r0 - 0.4, TH_Z0 - 1, TH_Z1 + 1)
+    th = th ^ cone_m(r0 - SKIRT_CH, r0 - SKIRT_CH + (TH_Z1 - TH_Z0) + 0.5, TH_Z0, TH_Z1 + 0.5)   # 45 deg run-in
     return b, to_manifold(b) + th
 
 
-def ring_part(t=RING_T):
-    """Insulating ring between the bezel lip and the PCB rim, on z = 0. Centred by the bore (0.2 per side)."""
-    return revolve_rz([(LIP_IN, 0), (BORE_R - 0.2, 0), (BORE_R - 0.2, t), (LIP_IN, t)])
-
-
-def crown_cap():
-    """Crown cap in its own frame: z = 0 at the inner face (toward the case), +z outward. The sleeve's pocket opens
-    at z = 0."""
-    r, d = CAP_D / 2, SOCKET_END_R + POCKET_GAP - CAP_R0
-    body = revolve_rz([(0, 0), (r - 0.3, 0), (r, 0.3), (r, CAP_L - 0.5), (r - 0.5, CAP_L), (0, CAP_L)])
+# ---------- crown ----------
+def crown_part(socket_d=SOCKET_D, notches=1):
+    """Crown in its own frame: z = 0 at the cap's inner face, +z outward, the sleeve at z < 0. Straight sides, straight
+    socket. `notches` 0.6 x 0.4 slots in the sleeve's end tell the socket size."""
+    r, zs = CAP_D / 2, SLEEVE_END_R - CAP_R0
+    body = revolve_rz([(0, zs), (SLEEVE_D / 2, zs), (SLEEVE_D / 2, 0), (r - 0.1, 0), (r, 0.1), (r, CAP_L - 0.3),
+                       (r - 0.3, CAP_L), (0, CAP_L)])
     rc = r + FLUTE_D / 2 - FLUTE_CUT
-    fl = [disc(rc * cos(2 * np.pi * k / CAP_FLUTES), rc * sin(2 * np.pi * k / CAP_FLUTES), FLUTE_D, -1, CAP_L + 1, 32)
+    fl = [disc(rc * cos(2 * pi * k / CAP_FLUTES), rc * sin(2 * pi * k / CAP_FLUTES), FLUTE_D, -0.01, CAP_L + 1, 32)
           for k in range(CAP_FLUTES)]
-    pocket = revolve_rz([(0, -1), (POCKET_D / 2 + 0.2, -1), (POCKET_D / 2 + 0.2, 0), (POCKET_D / 2, 0.2),
-                         (POCKET_D / 2, d), (0, d)])
-    return body - Compound(fl) - pocket
+    hw = ang(0.3, SLEEVE_D / 2)
+    marks = [sector(0.5, SLEEVE_D / 2 + 0.2, 45 * k - hw, 45 * k + hw, zs - 0.1, zs + 0.4) for k in range(notches)]
+    socket = revolve_rz([(0, zs - 1), (socket_d / 2, zs - 1), (socket_d / 2, SOCKET_END_R - CAP_R0), (0, SOCKET_END_R - CAP_R0)])
+    return body - Compound(fl) - Compound(marks) - socket
 
 
-def crown_sleeve(socket_d=SOCKET_D, notches=0):
-    """PLA sleeve in the crown frame, from its outer end in the cap pocket (z = SOCKET_END_R - CAP_R0) to the inner end
-    at the switch. `notches` 0.6 x 0.4 slots in the inner end mark the socket size."""
-    z1, z0 = SOCKET_END_R - CAP_R0, SLEEVE_END_R - CAP_R0
-    ri, ro = socket_d / 2, SLEEVE_D / 2
-    body = revolve_rz([(ri + 0.3, z0), (ro, z0), (ro, z1), (ri, z1), (ri, z0 + 0.3)])      # lead-in chamfer at the switch
-    hw = ang(0.3, ro)
-    marks = [sector(0.5, ro + 0.2, 40 * k - hw, 40 * k + hw, z0 - 0.1, z0 + 0.4) for k in range(notches)]
-    return body - Compound(marks) if marks else body
-
-
-def sleeve_sheet():
-    """All sleeves of the ladder as printed: standing on their outer ends (notches up) on one 0.2 mm sheet, which holds
-    the D3.7 tubes to the bed. Cut them off with a knife."""
-    out, n = None, len(SOCKET_LADDER)
-    for k, d in enumerate(SOCKET_LADDER):
-        x, y = (k % 3) * SHEET_PITCH, (k // 3) * SHEET_PITCH
-        tube = Pos(x, y, SOCKET_END_R - CAP_R0) * (Rot(180, 0, 0) * crown_sleeve(d, k + 1))
-        out = tube if out is None else out + tube
-    p, h = SHEET_PITCH / 2, SHEET_PITCH
-    sheet = prism([(-p, -p), (2 * h + p, -p), (2 * h + p, (n - 1) // 3 * h + p), (-p, (n - 1) // 3 * h + p)], 0, SHEET_T)
-    holes = [disc((k % 3) * h, (k // 3) * h, d, -1, 1) for k, d in enumerate(SOCKET_LADDER)]
-    return out + (sheet - Compound(holes))
-
-
-def crown_assembled(cap, travel=0.0):
+def crown_assembled(crown, travel=0.0):
     """Crown frame -> case frame (axis along +x at the switch), pushed in by `travel`."""
-    return Pos(CAP_R0 - travel, SW_Y, Z_CROWN) * (Rot(0, 90, 0) * cap)
+    return Pos(CAP_R0 - travel, SW_Y, Z_CROWN) * (Rot(0, 90, 0) * crown)
 
 
 def crystal_part():
-    return revolve_rz([(0, 0), (CRYSTAL_D / 2 - 0.05, 0), (CRYSTAL_D / 2 - 0.05, CRYSTAL_T), (0, CRYSTAL_T)])
+    return revolve_rz([(0, 0), (CRYSTAL_D / 2, 0), (CRYSTAL_D / 2, CRYSTAL_T), (0, CRYSTAL_T)])
 
 
-def interface_coupon():
-    """PETG release-layer test, in print pose: (bar, block, sheet). The bar (PLA, the part) stands on a 4 mm foot
-    and its underside curves up IF_DROP over 8 mm, as V3's lug undersides did. Under it a PLA block, and between
-    block and bar a PETG sheet IF_T thick at zero gap (it fills down to the bed where the gap is under 0.4)."""
-    length, width, foot, rise, top = 26.0, 12.0, 4.0, 8.0, IF_DROP + 1.2
-    assert abs((IF_DROP - 0.2) / 0.08 - round((IF_DROP - 0.2) / 0.08)) < 1e-6, "underside is not on a layer boundary"
-    y = np.linspace(foot, foot + rise, 40)
-    s = (y - foot) / rise
-    under = [(float(a), float(b)) for a, b in zip(y, IF_DROP * (3 * s ** 2 - 2 * s ** 3))] + [(length, IF_DROP)]
-    bar = ncs([[(0, 0)] + under + [(length, top), (0, top)]])
-    below = ncs([under + [(length, 0)]])                            # everything under the curved underside
-    y_block = next(a for a, b in under if b - IF_T >= 0.24)         # the block starts where it is 3 layers tall
-    block = (below.translate([0, -IF_T]) ^ rect_cs(y_block, 0, length, top))
-    sheet = below - block
-    to3d = np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0]], float)   # (y, z) outline, extruded along x
-    return tuple(Manifold.extrude(c, width).transform(to3d) for c in (bar, block, sheet))
-
-
-# ---------- context (renders / checks only) ----------
-def pcb_context():
-    pcb = revolve_rz([(0, PCB_BOT), (PCB_R, PCB_BOT), (PCB_R, PCB_TOP), (0, PCB_TOP)])
-    sw = prism([(SW_BACK, SW_Y - SW_W / 2), (SW_FRONT, SW_Y - SW_W / 2), (SW_FRONT, SW_Y + SW_W / 2),
-                (SW_BACK, SW_Y + SW_W / 2)], PCB_BOT - SW_H, PCB_BOT)
-    stem = rod_x(SW_STEM_D, SW_FRONT - 0.1, SW_TIP_R, SW_Y, Z_CROWN)
-    return pcb, sw + stem
+# ---------- context: the watch board ----------
+def board():
+    """(PCB, switch, everything else on it) at the assembled height."""
+    down = lambda cs, h: Manifold.extrude(cs, h).translate([0, 0, PCB_BOT - h])
+    pcb = Manifold.cylinder(PCB_T, PCB_R, PCB_R, 360).translate([0, 0, PCB_BOT])
+    rod = Manifold.cylinder(SW_TIP_R - SW_FRONT + 0.1, ROD_BASE_D / 2, ROD_TIP_D / 2, 64).rotate([0, 90, 0]).translate(
+        [SW_FRONT - 0.1, SW_Y, Z_CROWN])
+    sw = down(switch_cs(), HANG_SWITCH) + rod
+    octagon = CrossSection.circle(CELL_R, 8).rotate(22.5)
+    up = Manifold.cube([7.5, 10.3, RTC_H]).translate([-3.75, -10.76 - 5.15, PCB_TOP])
+    rest = [down(part_cs(n), PARTS[n][2]) for n in PARTS] + [down(dome_cs(), DOME_H), down(octagon, HANG_CELL), up]
+    return pcb, sw, Manifold.batch_boolean(rest, OpType.Add)
 
 
 def strap_context(z_center=BAR_Z):
@@ -819,367 +636,214 @@ def report(name, man, part=None):
     lo, hi = np.array(man.bounding_box()[:3]), np.array(man.bounding_box()[3:])
     vol = man.volume() / 1000
     v = f"valid={valid(part)} " if part is not None else "(mesh only) "
-    print(f"  {name:14s} {v}status={man.status().name} genus={man.genus():3d} vol={vol:5.2f} cm3 "
-          f"(~{vol * 1.24 * 0.85:4.1f} g PLA)  size {hi[0] - lo[0]:5.2f} x {hi[1] - lo[1]:5.2f} x {hi[2] - lo[2]:5.2f}")
+    print(f"  {name:10s} {v}status={man.status().name} genus={man.genus():3d} pieces={len(man.decompose())} "
+          f"vol={vol:5.2f} cm3 (~{vol * 1.24:4.1f} g)  size {hi[0] - lo[0]:5.2f} x {hi[1] - lo[1]:5.2f} x {hi[2] - lo[2]:5.2f}")
+    assert man.status().name == "NoError" and len(man.decompose()) == 1, name
 
 
 def overlap(a, b):
     return (a ^ b).volume()
 
 
-def bore_wall(r, z):
-    """Distance from an inner corner (r, z) to the lower flank."""
-    return float(np.hypot(BOWL_R - r, BOWL_Z - z).min())
+def on_layer(z, z0):
+    n = (z - z0 - FIRST) / LAYER
+    return abs(n - round(n)) < 1e-6
 
 
 def static_checks():
+    for n, z in {"back": CASE_BOT, "floor": 0.0, "ledge": PCB_BOT, "SMD pockets": PCB_BOT - KO_DEPTH, "step": STEP_Z,
+                 "switch floor": CASE_BOT + SW_FLOOR, "stub floor": CASE_BOT + STUB_FLOOR}.items():
+        assert on_layer(z, Z_BED), f"{n} at {z} is not on a layer boundary"
+    assert on_layer(CRYSTAL_BOT, LIP_BOT) and on_layer(BEZ_TOP, LIP_BOT), "bezel seat / top off the layer grid"
     assert LIP_IN > TOP_PADS_R + 0.2, "bezel lip lands on top-side pads"
-    assert SLEEVE_TOP < PCB_TOP - 0.3, "carrier sleeve reaches the bezel lip"
-    assert LEAF_FREE - (PCB_BOT - SEAT_Z) >= 0.3, "leaf preload too small"
-    # metal walls (SLM: 1.5; short local necks 1.0)
-    assert CASE_R - TH_MAJOR >= 1.5 and flank_r(TH_MAJOR - CONE_K) - TH_MAJOR >= 1.35, "wall behind the thread"
-    assert (CONE_K - (REC_R - CRYSTAL_BOT)) / sqrt(2) >= 0.99, "bezel neck between recess and flange < 1.0"
-    assert (CONE_K - (LIP_IN - LIP_TOP)) / sqrt(2) >= 1.5, "bezel wall between its two cones < 1.5"
-    assert male_r0(max(BEZEL_LADDER)) - LIP_IN >= 1.4, "bezel skirt < 1.4"
-    assert BEZ_R - REC_R >= 1.5, "bezel wall beside the crystal < 1.5"
-    assert LIP_TOP - LIP_BOT >= 1.5, "bezel lip thinner than 1.5"
-    assert SEAT_R + 0.5 <= CRYSTAL_D / 2 - PRO["crystal"], "crystal seat narrower than 0.5"
-    for c in BEZEL_LADDER:
-        assert th_full(c) >= 0.5, "full-depth teeth on less than half of the ring"
-    wall = min(bore_wall(BORE_R - FLOOR_CH, 0.0), bore_wall(BORE_R, FLOOR_CH))
-    assert wall >= 1.5, f"wall behind the bowl {wall:.2f} < 1.5"
-    assert flank_r(KEY_Z0) - GROOVE_R >= 1.4, "wall behind the key slot < 1.4"
-    assert np.all(np.diff(BOWL_R) >= -1e-9) and np.all(np.diff(BOWL_R) <= np.diff(BOWL_Z) + 1e-9), "bowl over 45 deg"
-    assert -CASE_BOT >= 1.5 and -SW_RELIEF - CASE_BOT >= 1.2, "floor < 1.5 or < 1.2 under the switch pocket"
-    assert PCB_BOT - SW_H + SW_RELIEF >= 0.5, "switch body closer than 0.5 to the floor"
-    assert RECESS_R - BORE_R >= 1.5, "wall at the crown stop face < 1.5"
-    # crown
-    assert SLEEVE_END_R - SW_TRAVEL > SW_FRONT + 0.15, "crown sleeve hits the switch at full press"
-    assert (CAP_D - POCKET_D) / 2 >= 1.5 and (CAP_D - POCKET_D) / 2 - FLUTE_CUT >= 1.0, "crown cap wall"
-    assert Z_CROWN - SLEEVE_D / 2 > 0.3, "crown sleeve hits the floor"
-    assert Z_CROWN + SLEEVE_D / 2 < PCB_BOT - 0.3, "crown sleeve hits the PCB"
-    assert (HOLE_D - SLEEVE_D) / 2 >= 0.5 and HOLE_FLAT * HOLE_D / 2 - SLEEVE_D / 2 >= 0.5, "sleeve tight in the hole"
-    assert (SLEEVE_D - max(SOCKET_LADDER)) / 2 >= 0.65, "crown sleeve wall too thin"
-    assert Z_CROWN - CAP_D / 2 > CASE_BOT + 0.3, "crown cap reaches the wrist"
-    # lugs
-    assert BAR_Z - BAR_HOLE_D / 2 - CASE_BOT >= 1.0, "under the spring-bar hole < 1.0"
+    assert SEAT_H - RTC_H >= 0.1, "RTC closer than 0.1 to the crystal"
+    assert PCB_BOT - HANG_SWITCH - (CASE_BOT + SW_FLOOR) >= 0.2, "switch closer than 0.2 to its floor"
+    assert PCB_BOT - HANG_CELL >= 0.2, "cell holder closer than 0.2 to the floor"
+    assert LIP_BOT - CLAMP - STEP_Z >= 0.1, "bezel skirt lands on the step"
+    assert CASE_R - TH_MAJOR >= 1.2 - 1e-9 and flank_r(TH_MAJOR - CASE_K) - TH_MAJOR >= 1.0, "wall behind the thread"
+    assert BEZ_R - REC_R >= 1.0 and LIP_TOP - LIP_BOT >= 1.2 and MALE_R0 - LIP_IN >= 1.4, "bezel walls"
+    assert TH_TURNS >= 1.2, "too little thread at full depth"
+    assert SLEEVE_END_R - SW_TRAVEL >= SW_FRONT + 0.15, "crown sleeve hits the switch at full press"
+    assert (SLEEVE_D - max(SOCKET_LADDER)) / 2 >= 0.65 and (HOLE_D - SLEEVE_D) / 2 >= 0.35 - 1e-9, "crown sleeve"
+    assert Z_CROWN - CAP_D / 2 > CASE_BOT + 0.2, "crown cap reaches the wrist"
+    assert BAR_Z - BAR_HOLE_D / 2 - lug_under(BAR_Y) >= 1.2, "under the spring-bar hole < 1.2"
     assert LUG_TIP_Y - BAR_Y - BAR_HOLE_D / 2 >= 1.0, "spring-bar hole closer than 1.0 to the lug tip"
-    over = float(lug_top(BAR_Y)) - FACET - (BAR_Z + BAR_HOLE_D / 2)
-    assert over >= 1.0, f"over the spring-bar hole at the facet {over:.2f} < 1.0"
+    thick = BEZ_TOP - CASE_BOT
+    print(f"  stack: back {CASE_BOT}, floor 0, switch {PCB_BOT - HANG_SWITCH:.2f} (floor {CASE_BOT + SW_FLOOR:.2f}), cell "
+          f"{PCB_BOT - HANG_CELL:.2f}, PCB {PCB_BOT}..{PCB_TOP:.2f}, RTC to {PCB_TOP + RTC_H:.2f}, crystal {CRYSTAL_BOT:.2f}.."
+          f"{CRYSTAL_TOP:.2f}, bezel {BEZ_TOP:.2f}, rim {Z_RIM:.2f} -> {thick:.2f} thick (V5 11.37, V3 13.27); feet {Z_BED:.2f}")
+    area = (TH_D - TH_CLR) * 2 * pi * (BORE_R + TH_D / 2) * TH_TURNS
+    print(f"  thread: P{TH_P}, depth {TH_D}, clearance {TH_CLR}, {TH_TURNS:.2f} turns at full depth, contact {area:.0f} mm2 "
+          f"(V3: about 31); wall {CASE_R - TH_MAJOR:.2f}")
+    print(f"  crown: axis z {Z_CROWN:.2f}, rod to r {SW_TIP_R:.2f}, {SW_TIP_R - SLEEVE_END_R:.2f} of rod in the socket, cap "
+          f"stands {CAP_R0 + CAP_L - CASE_R:.2f} past the case")
     for k, y in SHOULDER_Y.items():
-        print(f"  strap {k:2d} o'clock: shoulder y {y:.2f}, gap to a {STRAP_T[k]} mm strap end {BAR_Y - STRAP_T[k] / 2 - y:.2f}")
-    print(f"  stack: floor 0, switch body {PCB_BOT - SW_H:.2f}..{PCB_BOT}, PCB {PCB_BOT}..{PCB_TOP:.2f}, "
-          f"crystal {CRYSTAL_BOT:.2f}..{CRYSTAL_TOP:.2f}; case {CASE_BOT}..{Z_RIM:.2f}, bezel to {BEZ_TOP:.2f} "
-          f"-> {BEZ_TOP - CASE_BOT:.2f} thick at the centre (MK II 11.6, V3 13.27, V4 11.37); lugs flat on the bed")
-    print(f"  thread: P{TH_P} x {TH_STARTS} starts, depth {TH_D}, female r {BORE_R:.2f}..{TH_MAJOR:.2f}, seat cone r - z = "
-          f"{CONE_K:.2f}; bezel clearances " + ", ".join(
-              f"{c} (overlap {TH_D - c:.2f}, full depth on {100 * th_full(c):.0f} % of the ring)" for c in BEZEL_LADDER))
-    print(f"  walls: thread {CASE_R - TH_MAJOR:.2f}, bowl {wall:.2f}, bezel neck "
-          f"{(CONE_K - (REC_R - CRYSTAL_BOT)) / sqrt(2):.2f}, beside the crystal {BEZ_R - REC_R:.2f}, crown cap "
-          f"{(CAP_D - POCKET_D) / 2:.2f}; crown axis z {Z_CROWN:.2f}, stem tip r {SW_TIP_R:.2f} (est.); leaves {LEAF_ANGLES}")
+        print(f"  strap {k:2d} o'clock: {STRAP_T[k]} mm end, shoulder y {y:.2f}")
+    rim = CrossSection.circle(PCB_R, 360)
+    led = (ledge_cs(PCB_BOT - 0.1) - switch_cs(SW_CLR, SW_BACK - 0.8, CASE_R)) ^ rim
+    mk2 = None
+    for z in (0.3, 1.0, 2.0, 3.0, 4.0, 4.6):
+        s = MK2_BODY.slice(z) ^ rim
+        s = s - CrossSection.circle(LEDGE_R0, 360)
+        mk2 = s if mk2 is None else mk2 ^ s
+    a = np.radians(np.arange(0, 360, 1.0))
+    dot = lambda t: CrossSection.circle(0.02, 8).translate([17.3 * cos(t), 17.3 * sin(t)])
+    cover = np.mean([(led ^ dot(t)).area() > 0.0008 for t in a])
+    gaps = [int(round(degrees(t))) for t in a if (led ^ dot(t)).area() <= 0.0008]
+    print(f"  ledge: {led.area():.0f} mm2 under the PCB (MK II {mk2.area():.0f}); its rim at r 17.3 is carried over "
+          f"{100 * cover:.0f} % of the circle; not at {gaps[0] if gaps else '-'}..{gaps[-1] if gaps else '-'} deg: {gaps}")
 
 
 def tilt_in_check(M):
-    """The switch stem reaches past the bore (tip r 21.2 against 19.15), so the PCB cannot drop straight in: it
-    goes in tilted, stem first into the wall hole. Search for a collision-free way out, starting from the seated
-    pose: tilt about the 12-6 axis (9 o'clock side up) and slide in x / z, in steps, best-first on how far the stem
-    tip has come back. Done when the tip is inside the bore and the board lifts straight out. The battery holder
-    and the other parts under the PCB are not modelled."""
-    cut = case_cutters()
-    wall = revolve_rz([(0, CASE_BOT), (CASE_R + 1, CASE_BOT), (CASE_R + 1, Z_RIM), (R_STEP, Z_RIM),
-                       (BORE_R, BORE_R - CONE_K), (BORE_R, FLOOR_CH), (BORE_R - FLOOR_CH, 0), (0, 0)])
-    wall = wall - cut["hole"] - cut["recess"] - cut["relief"] - cut["key"]
-    leaves = Manifold.cylinder(10, SLEEVE_IN - 0.25, SLEEVE_IN - 0.25, 64).translate([0, 0, SEAT_Z + 0.001])
-    obst = to_manifold(wall) + (M["carrier"] - leaves)           # the leaf springs give way
-    mover = M["pcb"] + M["switch"]
-    px, pz = BORE_R + 0.9, Z_CROWN                               # pivot: on the stem axis, mid-wall
-    step_a, step = 1.0, 0.15
+    """The rod reaches past the bore, so the PCB goes in tilted, rod first into the wall hole. Search for a collision-free
+    way out from the seated pose: tilt about the 12-6 axis (9 o'clock side up) and slide in x / z, best-first on how far the
+    rod tip has come back. The cell holder and the SMDs move with the board."""
+    obst = M["case"] ^ Manifold.cylinder(20, 21.5, 21.5, 64).translate([0, 0, -5])
+    mover = M["pcb"] + M["switch"] + M["parts"]
+    px, pz = BORE_R + 0.9, Z_CROWN                               # pivot: on the rod's axis, mid-wall
+    step_a, step = 1.0, 0.1
 
     def pose(i, j, k):
         return mover.translate([-px, 0, -pz]).rotate([0, i * step_a, 0]).translate([px + j * step, 0, pz + k * step])
 
     def tip_x(i, j):
         a = radians(i * step_a)
-        return px + j * step + (SW_TIP_R - px) * cos(a) + SW_STEM_D / 2 * abs(sin(a))
+        return px + j * step + (SW_TIP_R - px) * cos(a) + ROD_TIP_D / 2 * abs(sin(a))
 
     def lifts_out(m):
         up = Manifold.batch_boolean([m.translate([0, 0, 0.5 * n]) for n in range(1, 31)], OpType.Add)
         return overlap(up, obst) < 0.01
 
     seated = overlap(pose(0, 0, 0), obst)
-    assert seated < 0.01, f"seated PCB overlaps the case / carrier by {seated:.3f} mm3"
+    assert seated < 0.01, f"seated board overlaps the case by {seated:.3f} mm3"
     import heapq
     seen, heap, tested = {(0, 0, 0)}, [(tip_x(0, 0), 0, 0, 0)], 0
-    while heap and tested < 6000:
+    while heap and tested < 12000:
         _, i, j, k = heapq.heappop(heap)
         if tip_x(i, j) < BORE_R - 0.15 and lifts_out(pose(i, j, k)):
-            print(f"  PCB tilt-in: free at a tilt of {i * step_a:.0f} deg (PCB moved {j * step:+.2f} in x, "
-                  f"{k * step:+.2f} in z), {tested} poses tested; hole D{HOLE_D}, stem D{SW_STEM_D} to r {SW_TIP_R}")
-            return
+            print(f"  PCB tilt-in: free at a tilt of {i * step_a:.0f} deg (board moved {j * step:+.2f} in x, "
+                  f"{k * step:+.2f} in z), {tested} poses tested")
+            return True
         for di, dj, dk in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
             s = (i + di, j + dj, k + dk)
-            if s in seen or not (0 <= s[0] <= 50 and -40 <= s[1] <= 4 and -6 <= s[2] <= 40):
+            if s in seen or not (0 <= s[0] <= 50 and -60 <= s[1] <= 4 and -6 <= s[2] <= 60):
                 continue
             seen.add(s)
             tested += 1
             if overlap(pose(*s), obst) < 0.01:
-                heapq.heappush(heap, (tip_x(s[0], s[1]) - 0.02 * s[0], *s))
+                heapq.heappush(heap, (tip_x(s[0], s[1]) - 0.02 * s[0] - 0.01 * s[2], *s))
     raise AssertionError(f"no collision-free way to tilt the PCB in ({tested} poses tested)")
 
 
 def unscrew_overlap(bezel, case):
-    """Bezel unscrewed by phi (CCW from above) rises phi / 360 * LEAD: the worst overlap with the case on the way."""
+    """Bezel unscrewed by phi (CCW from above) rises phi / 360 * P: the worst overlap with the case on the way."""
     top = case ^ Manifold.cylinder(20, 30, 30, 32).translate([0, 0, PCB_BOT])
-    return max(overlap(bezel.rotate([0, 0, phi]).translate([0, 0, TH_LEAD * phi / 360]), top)
-               for phi in np.arange(0, 541, 15))
-
-
-def thread_tolerance_check(M):
-    """Joint made tighter / looser than drawn (radial sum of both parts: JOINT_ERR): one bezel of the ladder
-    must still turn freely (0.12 left) and hold: 0.28 of tooth overlap, 20 mm2 of it seen from above (V3's thread, which
-    held in PLA: about 31; 500 N on 20 mm2 is 25 MPa), and pulled straight up its teeth do hit the case's."""
-    fits = lambda err: [c for c in BEZEL_LADDER if c + err >= 0.119 and TH_D - (c + err) >= 0.279]
-    for err in np.linspace(*JOINT_ERR, 71):
-        assert fits(err), f"no bezel of the ladder fits a joint off by {err:+.2f}"
-    for err in np.linspace(*JOINT_ERR, 8 if PROCESS == "slm" else 3):
-        c = min(fits(err))
-        b = bezel_part(c + err)[1]
-        turn = unscrew_overlap(b, M["case"])
-        hold = max(overlap(b.translate([0, 0, dz]), M["case"]) for dz in np.arange(0.3, TH_P, 0.15))
-        area = (TH_D - c - err) * 2 * np.pi * (BORE_R + TH_D / 2) * th_full(c + err)
-        print(f"    joint off by {err:+.2f}: bezel {c} gives clearance {c + err:.2f}, overlap {TH_D - c - err:.2f} "
-              f"({area:.0f} mm2 of thread); turning hits {turn:.3f}, pulling hits {hold:.1f} mm3")
-        assert turn < 0.05 and hold > 0.5 and area >= 20
+    return max(overlap(bezel.rotate([0, 0, phi]).translate([0, 0, TH_P * phi / 360]), top)
+               for phi in np.arange(0, 1081, 15))
 
 
 def assembly_checks(M):
-    """M: dict of manifolds in assembled pose. Prints overlaps; asserts the ones that must be zero."""
-    names = ["case", "bezel", "ring", "carrier", "crystal", "pcb", "switch", "crown", "sleeve"]
-    expected = [{"carrier", "pcb"}]                       # leaf preload
+    """M: dict of manifolds in assembled pose."""
+    names = ["case", "bezel", "crystal", "pcb", "switch", "parts", "crown"]
     bad = []
     for i, a in enumerate(names):
         for b in names[i + 1:]:
             v = overlap(M[a], M[b])
-            if v > 0.02:
-                tag = "expected" if {a, b} in expected else "CLASH"
-                print(f"    {a:8s} x {b:8s} {v:7.3f} mm3  {tag}")
-                if tag == "CLASH":
-                    bad.append((a, b))
+            if v > 0.02 and {a, b} != {"pcb", "switch"} and {a, b} != {"pcb", "parts"} and {a, b} != {"switch", "crown"}:
+                print(f"    {a} x {b}: {v:.3f} mm3 CLASH")
+                bad.append((a, b))
     assert not bad, f"clashes: {bad}"
-    # the bezel must rest on the seat cone: lowered 0.05 it has to bite into the case
-    seat = overlap(M["bezel"].translate([0, 0, -0.05]), M["case"])
-    print(f"  bezel seat: lowered 0.05 it overlaps the case by {seat:.2f} mm3 (resting on the 45 deg cone)")
-    assert seat > 1.0
+    print("  no clashes between case, bezel, crystal, board, switch, parts under and over the PCB, crown")
+    seat = overlap(M["bezel"].translate([0, 0, -CLAMP + 0.01]), M["case"]), overlap(M["bezel"].translate([0, 0, -CLAMP - 0.05]), M["case"])
+    lip = overlap(M["bezel"].translate([0, 0, -0.05]), M["pcb"])
+    print(f"  bezel: 0.05 lower its lip bites {lip:.1f} mm3 into the PCB (it clamps); its cone meets the case {CLAMP} lower")
+    assert lip > 1.0 and seat[0] < 0.05 and seat[1] > 1.0, (lip, seat)
     worst = unscrew_overlap(M["bezel"], M["case"])
-    print(f"  bezel unscrewing 1.5 turns: worst overlap with the case {worst:.3f} mm3")
-    assert worst < 0.05
-    wrong = overlap(M["bezel"].rotate([0, 0, -45]).translate([0, 0, TH_LEAD * 45 / 360]), M["case"])
-    print(f"  (wrong-hand check: turning the other way while rising hits {wrong:.2f} mm3)")
-    assert wrong > 1.0
-    thread_tolerance_check(M)
+    wrong = overlap(M["bezel"].rotate([0, 0, -120]).translate([0, 0, TH_P * 120 / 360]), M["case"])
+    hold = max(overlap(M["bezel"].translate([0, 0, dz]), M["case"]) for dz in np.arange(0.3, TH_P, 0.1))
+    print(f"  bezel unscrewing 3 turns: worst overlap {worst:.3f} mm3; pulled straight up {hold:.1f}; wrong hand {wrong:.1f}")
+    assert worst < 0.05 and wrong > 0.5 and hold > 0.5
     tilt_in_check(M)
-    # crown at full press: cap stops in the recess, sleeve clear of the switch
-    crown_in = M["crown_in"] + M["sleeve_in"]
-    v = overlap(crown_in, M["case"]), overlap(crown_in, M["switch"])
-    print(f"  crown pressed {SW_TRAVEL}: vs case {v[0]:.3f}, vs switch {v[1]:.3f} mm3")
+    v = overlap(M["crown_in"], M["case"]), overlap(M["crown_in"], M["body"])
+    print(f"  crown pressed {SW_TRAVEL}: vs case {v[0]:.3f}, vs switch body {v[1]:.3f} mm3")
     assert max(v) < 0.05
-    stop = overlap(M["crown_in"].translate([-0.05, 0, 0]), M["case"])
-    assert stop > 0.2, "the crown has no stop face in the recess"
-    # interface coupon: three bodies that tile the block under the bar
-    bar, block, sheet = interface_coupon()
-    v = overlap(bar, block), overlap(bar, sheet), overlap(block, sheet)
-    whole = (bar + block + sheet).volume() - bar.volume() - block.volume() - sheet.volume()
-    print(f"  interface coupon: bar {bar.volume() / 1000:.2f}, block {block.volume() / 1000:.2f}, PETG sheet "
-          f"{sheet.volume():.1f} mm3 ({IF_T} thick); overlaps {max(v):.3f}, union - sum {whole:.3f} mm3")
-    assert max(v) < 0.01 and abs(whole) < 0.01
+    stop = overlap(M["crown_in"].translate([-0.05, 0, 0]), M["case"]) / 0.05
+    print(f"  crown stop face: {stop:.1f} mm2 of the recess")
+    assert stop > 3, "the crown has too little stop face in the recess"
 
 
-def thin_scan(man, name, layer=0.08, w=0.2):
-    """Material a 0.4 nozzle can't fill: per layer, cs minus its opening by w. Reports mm3."""
+def cradle_checks(M):
+    case, crad = M["case"], M["cradle"]
+    v = overlap(case, crad)
+    pull = max(overlap(crad.translate([0, 0, -d]), case) for d in (0.05, 0.2, 0.5, 1, 2, 3, 4))
+    foot = case.slice(Z_BED + 0.1)
+    print(f"  cradle: {crad.volume() / 1000:.2f} cm3 PETG, up to z {crad.bounding_box()[5]:.2f}; overlap with the case {v:.3f}, "
+          f"pulled straight down it catches {pull:.3f} mm3; PLA on the bed: {len(foot.decompose())} feet, {foot.area():.0f} mm2")
+    assert v < 0.01 and pull < 0.01 and len(foot.decompose()) == 4
+
+
+def thin_scan(man, name, w=0.2):
+    """Material a 0.4 nozzle can't fill: per layer, cs minus its opening by w. Reports mm3 and where the worst layer is."""
     lo, hi = man.bounding_box()[2], man.bounding_box()[5]
-    vol = 0.0
-    for z in np.arange(lo + layer / 2, hi, layer):
+    vol, worst = 0.0, (0.0, 0.0)
+    for z in np.arange(lo + FIRST + LAYER / 2, hi, LAYER):
         cs = man.slice(z)
-        thin = cs - cs.offset(-w, JoinType.Round, circular_segments=24).offset(w, JoinType.Round, circular_segments=24)
-        vol += thin.area() * layer
-    print(f"    thin-feature scan {name:16s} {vol:6.2f} mm3 narrower than {2 * w:.1f} mm")
+        a = (cs - cs.offset(-w, JoinType.Round, circular_segments=24).offset(w, JoinType.Round, circular_segments=24)).area()
+        vol += a * LAYER
+        worst = max(worst, (a, z))
+    print(f"    thin-feature scan {name:14s} {vol:6.2f} mm3 narrower than {2 * w:.1f} mm, worst layer {worst[0]:.2f} mm2 at z {worst[1]:.2f}")
     return vol
 
 
-def overhang_scan(man, name, layer=0.08, tol=0.03):
+def overhang_scan(man, name, tol=0.03):
     """Material printed over air: per layer, the part of the slice further than one layer height (45 deg) plus tol
     outside the slice below. Reports mm3 and the worst layer. Short bridges (hole roofs) count too."""
     lo, hi = man.bounding_box()[2], man.bounding_box()[5]
-    prev, vol, worst = None, 0.0, (0.0, 0.0)
-    for z in np.arange(lo + layer / 2, hi, layer):
+    prev, vol, worst = man.slice(lo + FIRST / 2), 0.0, (0.0, 0.0)
+    for z in np.arange(lo + FIRST + LAYER / 2, hi, LAYER):
         cs = man.slice(z)
-        if prev is not None:
-            a = (cs - prev.offset(layer + tol, JoinType.Round, circular_segments=24)).area()
-            vol += a * layer
-            worst = max(worst, (a, z))
+        a = (cs - prev.offset(LAYER + tol, JoinType.Round, circular_segments=24)).area()
+        vol += a * LAYER
+        worst = max(worst, (a, z))
         prev = cs
-    print(f"    overhang scan     {name:16s} {vol:6.2f} mm3 past 45 deg, worst layer {worst[0]:.1f} mm2 at z {worst[1]:.2f}")
+    print(f"    overhang scan     {name:14s} {vol:6.2f} mm3 past 45 deg, worst layer {worst[0]:.2f} mm2 at z {worst[1]:.2f}")
     return vol
 
 
-def thin_pieces(cs, t):
-    """Pieces of a section that a disc of diameter t cannot reach: (x0, x1, y0, y1, area). What a plain 90 deg corner
-    loses is left out."""
-    r = t / 2 - 0.01
-    lost = cs - cs.offset(-r, JoinType.Round, circular_segments=48).offset(r, JoinType.Round, circular_segments=48)
-    corner = 1.1 * (1 - np.pi / 4) * r * r
-    return [(b[0], b[2], b[1], b[3], c.area()) for c in lost.decompose() for b in [c.bounds()] if c.area() > corner]
-
-
-def metal_wall_check(M):
-    """Walls against JLC3DP's SLM limits (1.5; local spots 1.0). The round parts are cut radially, the lugs squarely
-    (x = const; a radial cut only grazes them). A piece thinner than 1.5 has to lie in one of the known local spots."""
-    radial = lambda m, a: m.rotate([0, 0, -a]).rotate([-90, 0, 0]).slice(0.0)
-    known = {   # (r0, r1, z0, z1): where under 1.5 is accepted
-        "thread and rim edge": (BORE_R - 0.6, CASE_R + 0.1, LIP_BOT - 0.3, Z_RIM + 0.1),   # 1.35 behind the thread is
-                                                                                          # asserted in static_checks
-        "crown hole and recess": (BORE_R - 0.6, CASE_R + 0.1, CASE_BOT - 0.1, LIP_BOT + 0.9),
-        "switch pocket floor": (SW_BACK - 1.5, BORE_R, CASE_BOT - 0.1, 0.1),
-        "bezel thread": (LIP_IN + 0.8, TH_MAJOR, LIP_BOT - 0.1, TH_MAJOR - CONE_K),
-        "bezel neck and top edge": (SEAT_R - 0.1, BEZ_R + 0.1, LIP_TOP - 1.0, BEZ_TOP + 0.1)}
-    for name, m, angles in (("case", M["case"], range(0, 360, 4)), ("bezel", M["bezel"], range(0, 360, 30))):
-        found, bad = {}, []
-        for a in angles:
-            cs = radial(m, a)
-            for t in (1.0, 1.5):
-                for q in thin_pieces(cs, t):
-                    if q[0] < 0.5 or q[1] > CASE_R + 0.15:                # the section's other half; lugs
-                        continue
-                    zone = next((k for k, z in known.items()
-                                 if q[0] >= z[0] and q[1] <= z[1] and q[2] >= z[2] and q[3] <= z[3]), None)
-                    if zone is None or (t == 1.0 and zone == "switch pocket floor"):
-                        bad.append((a, t) + tuple(round(float(v), 2) for v in q))
-                    else:
-                        found.setdefault(zone, {1.0: 0.0, 1.5: 0.0})
-                        found[zone][t] = max(found[zone][t], q[4])
-        print(f"    metal walls, {name}: only local spots under 1.5 mm (section area under 1.5 / under 1.0, mm2): " +
-              "; ".join(f"{k} {v[1.5]:.2f} / {v[1.0]:.2f}" for k, v in found.items()))
-        assert not bad, f"{name}: thin wall outside the known local spots {bad[:8]}"
-    for x in np.arange(LUG_IN_X + 0.4, LUG_TIP_X, 0.6):
-        cs = M["case"].translate([-float(x), 0, 0]).rotate([0, 90, 0]).slice(0.0)          # (z, y)
-        lug = [q for q in thin_pieces(cs, 1.0) if abs(q[2]) > CASE_R + 0.5 or abs(q[3]) > CASE_R + 0.5]
-        assert not lug, f"lug thinner than 1.0 at x {x:.1f}: {lug}"
-    print(f"    metal walls, lugs: nothing under 1.0 mm (around the spring-bar holes: "
-          f"{BAR_Z - BAR_HOLE_D / 2 - CASE_BOT:.2f} below, {LUG_TIP_Y - BAR_Y - BAR_HOLE_D / 2:.2f} at the tip)")
-
-
 # ---------- export / plates ----------
-def export(man, part, out):
+def export(man, part, name):
     """STL from the manifold (print orientation), STEP from the B-rep (bezel without the thread; no case STEP)."""
     lo = man.bounding_box()[2]
-    assert abs(lo) < 1e-3, f"{out.name} min Z {lo}"
-    write_stl(man, out.with_suffix(".stl"))
+    assert abs(lo) < 1e-3, f"{name} min Z {lo}"
+    write_stl(man, PRINT / f"{name}_{VER}.stl")
     if part is not None:
-        export_step(part, str(CAD / out.with_suffix(".step").name))
+        export_step(part, str(CAD / f"{name}_{VER}.step"))
 
 
-def _bambu():
-    """The Bambu project writer of the 3d-print skill (Agents/3Dprints/_shared); None if missing."""
+def make_plates(prints):
+    """One Bambu project for genesis per print job. The case and its cradle keep their common position."""
     sys.path[:0] = [str(Path.home() / ".claude/skills/3d-print")]
-    try:
-        import bambu3mf
-        return bambu3mf
-    except ImportError:
-        print("  bambu3mf not found: plate skipped")
-        return None
-
-
-def _patch_settings(path, edit):
-    """Rewrite Metadata/project_settings.config of a project 3MF through edit(dict)."""
-    z = zipfile.ZipFile(path)
-    items = {i.filename: z.read(i.filename) for i in z.infolist()}
-    z.close()
-    ps = json.loads(items["Metadata/project_settings.config"])
-    ps["layer_height"] = LAYER_H
-    ps["wall_loops"] = WALLS
-    ps["wall_generator"] = "arachne"                 # variable-width walls: thin lips and leaves
-    edit(ps)
-    items["Metadata/project_settings.config"] = json.dumps(ps, indent=4).encode()
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zo:
-        for k, v in items.items():
-            zo.writestr(k, v)
-
-
-def write_plate(path, name, parts, colour, width=190.0, gap=6.0):
-    """Shelf-pack print-oriented manifolds [(name, Manifold)] into rows <= width, write a Bambu project 3MF
-    (one filament, template is PLA: the technician applies the ordered material's profile), then set the
-    layer height and wall count."""
-    bambu3mf = _bambu()
-    if bambu3mf is None:
-        return
-    ms = list(parts)
-    ms.sort(key=lambda t: -(t[1].bounding_box()[4] - t[1].bounding_box()[1]))
-    placed, x, y, row_h = [], 0.0, 0.0, 0.0
-    for n, m in ms:
-        lo, hi = np.array(m.bounding_box()[:3]), np.array(m.bounding_box()[3:])
-        w, h = hi[0] - lo[0], hi[1] - lo[1]
-        if x > 0 and x + w > width:
-            x, y, row_h = 0.0, y + row_h + gap, 0.0
-        placed.append((n, m.translate([x - lo[0], y - lo[1], -lo[2]]), 1))
-        x += w + gap
-        row_h = max(row_h, h)
-    bambu3mf.write(path, name, placed, [colour])
-    _patch_settings(path, lambda ps: None)
-    print(f"  plate {path.name}: {len(parts)} parts, layer {LAYER_H}, {WALLS} walls, arachne")
-
-
-PETG_PROFILE = "Generic PETG @BBL A1"                 # slot 2 of the coupon project (the template printer is an A1)
-
-
-def _filament_profile(name):
-    """A Bambu system filament profile with its inherited values resolved ({} if it is not installed)."""
-    f = Path("C:/Program Files/Bambu Studio/resources/profiles/BBL/filament") / f"{name}.json"
-    if not f.exists():
-        return {}
-    d = json.loads(f.read_text(encoding="utf-8"))
-    out = _filament_profile(d["inherits"]) if d.get("inherits") else {}
-    out.update(d)
-    return out
-
-
-def write_coupon_project():
-    """interface_coupon as a two-filament Bambu project: bar and block on slot 1 (PLA), the sheet on slot 2, whose
-    per-filament settings are taken from the PETG system profile."""
-    bambu3mf = _bambu()
-    if bambu3mf is None:
-        return
-    bar, block, sheet = interface_coupon()
-    bambu3mf.write(COUPON_3MF, "interface_coupon", [("bar_PLA", bar, 1), ("block_PLA", block, 1),
-                                                    ("sheet_PETG", sheet, 2)], ["#1A1A1C", "#F2F2F2"])
-    petg = _filament_profile(PETG_PROFILE)
-
-    def edit(ps):
-        n = 0
-        for k, v in petg.items():
-            if isinstance(v, list) and v and isinstance(ps.get(k), list) and len(ps[k]) == 2:
-                ps[k][1] = v[0]
-                n += 1
-        if petg:
-            ps["filament_settings_id"][1] = PETG_PROFILE
-        print(f"  coupon {COUPON_3MF.name}: slot 1 PLA (bar, block), slot 2 "
-              f"{PETG_PROFILE + f' ({n} settings)' if petg else 'PLA COPY: set it to PETG by hand'} (sheet)")
-
-    _patch_settings(COUPON_3MF, edit)
-
-
-def make_plates():
-    """One Bambu project per lab order, built from the exported (print-oriented) STLs, plus the coupon project."""
-    for key, (colour, label, names) in PLATES.items():
-        parts = [(n, load_stl(OUT[n].with_suffix(".stl"), np.zeros(3))) for n in names]
-        write_plate(PRINT / f"watch_case_{key}_{VER}.3mf", f"watch_case_{key}", parts, colour)
-        print(f"    {key}: {label}: {', '.join(names)}")
-    write_coupon_project()
+    import bambu3mf
+    man = {n: m for n, m, _ in prints}
+    for key, slots in PLATES.items():
+        parts, x = [], 0.0
+        if key == "black":
+            parts = [(n, man[n], s + 1) for s, (_, _, names) in enumerate(slots) for n in names]
+        else:
+            for n in slots[0][2]:
+                lo, hi = man[n].bounding_box()[:3], man[n].bounding_box()[3:]
+                y = 0.0 if n == "bezel" else 14.0 * (len(parts) - 1) - 21.0
+                parts.append((n, man[n].translate([x - lo[0], y - (lo[1] + hi[1]) / 2, -lo[2]]), 1))
+                x = hi[0] - lo[0] + 6.0 if n == "bezel" else x
+        path = PRINT / f"watch_case_{key}_{VER}.3mf"
+        bambu3mf.write(path, path.stem, parts, [c for c, _, _ in slots], settings=SETTINGS, printer="x2d")
+        print(f"  {path.name}: " + "; ".join(f"slot {i + 1} {lab}: {', '.join(ns)}" for i, (_, lab, ns) in enumerate(slots)))
 
 
 # ---------- technical renders ----------
-COL = {"case": (0.20, 0.20, 0.23), "bezel": (0.62, 0.63, 0.67), "carrier": (0.95, 0.55, 0.15),
-       "crystal": (0.55, 0.75, 0.95), "pcb": (0.10, 0.42, 0.22), "switch": (0.85, 0.15, 0.15),
-       "crown": (0.45, 0.45, 0.50), "sleeve": (0.90, 0.75, 0.20), "ring": (0.90, 0.20, 0.55), "strap": (0.45, 0.28, 0.15), "mk2": (0.6, 0.1, 0.6)}
+COL = {"case": (0.20, 0.20, 0.23), "bezel": (0.62, 0.63, 0.67), "cradle": (0.95, 0.55, 0.15),
+       "crystal": (0.55, 0.75, 0.95), "pcb": (0.10, 0.42, 0.22), "switch": (0.85, 0.15, 0.15), "parts": (0.55, 0.45, 0.75),
+       "crown": (0.45, 0.45, 0.50), "strap": (0.45, 0.28, 0.15), "mk2": (0.6, 0.1, 0.6)}
 
 
 def renders(M, prints):
@@ -1198,70 +862,67 @@ def renders(M, prints):
         fc = np.clip(np.outer(shade, c), 0, 1)
         ax.add_collection3d(Poly3DCollection(tri, facecolors=np.c_[fc, np.full(len(fc), alpha)], edgecolors="none"))
 
-    def section(ax, items, xf, swap=False, lw=1.0, ls="-"):
-        for man, c in items:
-            for p in xf(man).slice(0.0).to_polygons():
-                p = np.vstack([p, p[:1]])
-                xy = (p[:, 1], p[:, 0]) if swap else (p[:, 0], p[:, 1])
-                if ls == "-":
-                    ax.fill(*xy, color=c, alpha=0.35, lw=0)
-                ax.plot(*xy, color=c, lw=lw, ls=ls)
+    def draw(ax, cs, c, fill=0.35, lw=1.0, ls="-", swap=False):
+        for p in cs.to_polygons():
+            p = np.vstack([p, p[:1]])
+            xy = (p[:, 1], p[:, 0]) if swap else (p[:, 0], p[:, 1])
+            ax.plot(*xy, color=c, lw=lw, ls=ls)
+            if fill:
+                ax.fill(*xy, color=c, alpha=fill, lw=0)
 
     y0 = lambda m: m.translate([0, -SW_Y, 0]).rotate([-90, 0, 0])      # crown plane -> (x, z)
     at = lambda a: (lambda m: m.rotate([0, 0, -a]).rotate([-90, 0, 0]))  # radial plane at angle a -> (r, z)
     x0 = lambda m: m.translate([-11.7, 0, 0]).rotate([0, 90, 0])        # x = 11.7 plane (through a lug) -> (z, y)
-    keys = ("case", "bezel", "ring", "carrier", "pcb", "switch", "crystal", "crown", "sleeve")
-    stack = [(M[k], COL[k]) for k in keys]
+    keys = ("case", "cradle", "bezel", "pcb", "switch", "parts", "crystal", "crown")
     fig = plt.figure(figsize=(21, 13))
-    ax = fig.add_subplot(2, 3, 1, projection="3d")
-    off = {"case": 0, "bezel": 25, "ring": 19, "carrier": 6, "pcb": 13, "switch": 13, "crystal": 32, "crown": 0, "sleeve": 0}
-    for k, (man, c) in zip(keys, stack):
-        add_mesh(ax, man.translate([{"crown": 10, "sleeve": 5}.get(k, 0), 0, 0]), c, off[k])
-    ax.set_xlim(-26, 26); ax.set_ylim(-26, 26); ax.set_zlim(-14, 40); ax.set_box_aspect((1, 1, 1))
-    ax.view_init(22, -55); ax.set_axis_off(); ax.set_title("exploded (crown pushed on last)")
-    ax = fig.add_subplot(2, 3, 2, projection="3d")
-    for k in ("case", "bezel", "crown"):
-        add_mesh(ax, M[k], COL[k])
-    for s in M["straps"]:
-        add_mesh(ax, s, COL["strap"], alpha=0.9)
-    ax.set_xlim(-28, 28); ax.set_ylim(-36, 36); ax.set_zlim(-20, 20); ax.set_box_aspect((1, 1.3, 0.7))
-    ax.view_init(28, -35); ax.set_axis_off(); ax.set_title("assembled, 20 mm leather straps")
+    ax = fig.add_subplot(2, 3, 1)
+    for k in keys:
+        draw(ax, y0(M[k]).slice(0.0), COL[k])
+    ax.set_xlim(11, 24); ax.set_ylim(-3.5, 9.5); ax.set_aspect("equal"); ax.grid(alpha=0.3)
+    ax.set_title("crown axis: switch (red), crown, PETG cradle (orange)")
+    ax = fig.add_subplot(2, 3, 2)
+    for k in keys:
+        draw(ax, at(80)(M[k]).slice(0.0), COL[k])
+    ax.set_xlim(12, 23); ax.set_ylim(-3.5, 9.5); ax.set_aspect("equal"); ax.grid(alpha=0.3)
+    ax.set_title("near 12 o'clock (80 deg): ledge, thread, bezel lip on the PCB")
     ax = fig.add_subplot(2, 3, 3)
-    section(ax, stack, y0)
-    ax.set_xlim(12, 25); ax.set_ylim(-2, 12); ax.set_aspect("equal"); ax.grid(alpha=0.3)
-    ax.set_title("crown axis: PTS647 (red, estimated), PLA sleeve (yellow)")
+    for k in keys:
+        draw(ax, y0(M[k]).slice(0.0), COL[k])
+    ax.set_xlim(-24, 24); ax.set_ylim(-8, 13); ax.set_aspect("equal"); ax.grid(alpha=0.3)
+    ax.set_title("full section through 9 and 3 o'clock")
     ax = fig.add_subplot(2, 3, 4)
-    section(ax, stack, at(60))
-    ax.set_xlim(15, 22.5); ax.set_ylim(4, 11.5); ax.set_aspect("equal"); ax.grid(alpha=0.3)
-    ax.set_title("1 o'clock: thread, 45 deg seat, insulating ring (pink)")
+    draw(ax, M["case"].slice(PCB_BOT - 0.1), COL["case"], 0.55)
+    draw(ax, dome_cs(), "tab:orange", 0.6)
+    for n in PARTS:
+        draw(ax, part_cs(n), "tab:orange", 0.6)
+        ax.annotate(n, np.mean(PARTS[n][0], 0), fontsize=7, ha="center", va="center")
+    draw(ax, switch_cs(), "tab:red", 0.5)
+    draw(ax, CrossSection.circle(PCB_R, 180), "tab:green", 0, 1.2)
+    draw(ax, CrossSection.circle(CELL_R, 8).rotate(22.5), "0.6", 0.15)
+    ax.set_xlim(-23, 23); ax.set_ylim(-23, 23); ax.set_aspect("equal"); ax.grid(alpha=0.3)
+    ax.set_title("PCB ledge from above (dark), parts under the PCB (orange), PCB edge (green)")
     ax = fig.add_subplot(2, 3, 5)
-    section(ax, stack + [(s, COL["strap"]) for s in M["straps"]], x0, swap=True)
-    section(ax, [(M["mk2"], COL["mk2"])], x0, swap=True, lw=0.8, ls="--")
-    ax.set_xlim(-30, 30); ax.set_ylim(-4, 13); ax.set_aspect("equal"); ax.grid(alpha=0.3)
-    ax.set_title("section x=11.7 through the lugs (12 o'clock right), MK II dashed")
-    ax = fig.add_subplot(2, 3, 6)
-    for z, c in ((CASE_BOT + 0.04, "0.6"), (1.0, "0.35"), (5.0, "k")):
-        for p in M["case"].slice(z).to_polygons():
-            p = np.vstack([p, p[:1]])
-            ax.plot(p[:, 0], p[:, 1], color=c, lw=0.8)
-    for p in M["mk2"].slice(3.0).to_polygons():
-        p = np.vstack([p, p[:1]])
-        ax.plot(p[:, 0], p[:, 1], color=COL["mk2"], lw=0.8, ls="--")
+    for k in ("case", "cradle", "bezel"):
+        draw(ax, x0(M[k]).slice(0.0), COL[k], swap=True)
     for s in M["straps"]:
-        for p in s.slice(BAR_Z).to_polygons():
-            p = np.vstack([p, p[:1]])
-            ax.fill(p[:, 0], p[:, 1], color=COL["strap"], alpha=0.6)
-    ax.set_xlim(-28, 30); ax.set_ylim(-40, 40); ax.set_aspect("equal"); ax.grid(alpha=0.3)
-    ax.set_title("top: case on the bed (grey), z=1, z=5 (black), MK II (dashed), straps")
+        draw(ax, x0(s.translate([3, 0, 0])).slice(0.0), COL["strap"], swap=True)
+    draw(ax, x0(MK2_BODY).slice(0.0), COL["mk2"], 0, 0.8, "--", swap=True)
+    ax.set_xlim(-30, 30); ax.set_ylim(-6, 13); ax.set_aspect("equal"); ax.grid(alpha=0.3)
+    ax.set_title("section x = 11.7 through the lugs (12 o'clock right), MK II dashed")
+    ax = fig.add_subplot(2, 3, 6)
+    for z, c in ((Z_BED + 0.1, "tab:orange"), (CASE_BOT + 0.04, "0.6"), (0.04, "0.35"), (4.5, "k")):
+        draw(ax, M["case"].slice(z), c, 0, 0.9)
+    draw(ax, M["cradle"].slice(Z_BED + 0.1), COL["cradle"], 0.2, 0.6)
+    ax.set_xlim(-28, 28); ax.set_ylim(-28, 28); ax.set_aspect("equal"); ax.grid(alpha=0.3)
+    ax.set_title("top: first layer (orange), back, floor level, z = 4.5 (black)")
     plt.tight_layout()
     plt.savefig(RENDERS / f"render_{VER}.png", dpi=75)
     plt.close(fig)
-    cols = 6
-    rows = -(-len(prints) // cols)
-    fig = plt.figure(figsize=(3.4 * cols, 6.4 * rows))
-    for i, (n, m) in enumerate(prints):
+    cols = len(prints)
+    fig = plt.figure(figsize=(3.6 * cols, 6.8))
+    for i, (n, m, _) in enumerate(prints):
         for j, elev in enumerate((30, -30)):
-            ax = fig.add_subplot(2 * rows, cols, (2 * (i // cols) + j) * cols + i % cols + 1, projection="3d")
+            ax = fig.add_subplot(2, cols, j * cols + i + 1, projection="3d")
             add_mesh(ax, m, (0.75, 0.75, 0.78))
             lo, hi = np.array(m.bounding_box()[:3]), np.array(m.bounding_box()[3:])
             c, r = (lo + hi) / 2, max(hi - lo) / 2 + 0.5
@@ -1274,75 +935,45 @@ def renders(M, prints):
 
 
 def build():
-    """All parts in assembled pose: dict of manifolds + B-reps (the case is a mesh only)."""
+    """All parts in assembled pose: dict of manifolds + B-reps (case and cradle are meshes only)."""
     bez_b, bez_m = bezel_part()
-    car, cap, sleeve, cry = carrier_part(), crown_cap(), crown_sleeve(), crystal_part()
-    pcb, sw = pcb_context()
-    M = {"case": case_part(), "bezel": bez_m, "carrier": to_manifold(car),
-         "ring": to_manifold(Pos(0, 0, PCB_TOP) * ring_part()),
-         "crystal": to_manifold(Pos(0, 0, CRYSTAL_BOT) * cry), "pcb": to_manifold(pcb), "switch": to_manifold(sw),
-         "crown": to_manifold(crown_assembled(cap)), "crown_in": to_manifold(crown_assembled(cap, SW_TRAVEL)),
-         "sleeve": to_manifold(crown_assembled(sleeve)), "sleeve_in": to_manifold(crown_assembled(sleeve, SW_TRAVEL)),
+    crown, cry = crown_part(), crystal_part()
+    pcb, sw, parts = board()
+    M = {"case": case_part(), "cradle": cradle(), "bezel": bez_m, "crystal": to_manifold(Pos(0, 0, CRYSTAL_BOT) * cry),
+         "pcb": pcb, "switch": sw, "parts": parts,
+         "body": Manifold.extrude(switch_cs(), HANG_SWITCH).translate([0, 0, PCB_BOT - HANG_SWITCH]),
+         "crown": to_manifold(crown_assembled(crown)), "crown_in": to_manifold(crown_assembled(crown, SW_TRAVEL)),
          "straps": [to_manifold(s) for s in strap_context()], "mk2": MK2_BODY}
-    B = {"bezel": bez_b, "carrier": car, "crown": cap, "sleeve": sleeve, "crystal": cry}
-    return M, B
+    return M, {"bezel": bez_b, "crown": crown, "crystal": cry}
 
 
 def print_parts(M, B):
-    """Print-oriented (name, manifold, B-rep for STEP or None) of the process: the PLA set, or the metal set."""
-    case_p = M["case"].translate([0, 0, -CASE_BOT])
-    cap_b = Pos(0, 0, CAP_L) * (Rot(180, 0, 0) * B["crown"])
-    cap = ("crown_cap", to_manifold(cap_b), cap_b)
-    if PROCESS == "slm":
-        bezels = [(n, bezel_part(c, k + 1)[1].translate([0, 0, -LIP_BOT]), None)
-                  for k, (n, c) in enumerate(zip(BEZELS, BEZEL_LADDER))]
-        return [("case", case_p, None)] + bezels + [cap]
-    z_c = PCB_TOP - 0.6
-    coupon = (M["case"] ^ Manifold.cylinder(Z_RIM - z_c + 0.01, CASE_R + 0.02, CASE_R + 0.02, SEG)
-              .translate([0, 0, z_c])).translate([0, 0, -z_c])
-    sheet = sleeve_sheet()
-    rings = [(n, to_manifold(r), r) for n, r in zip(RINGS, map(ring_part, RING_LADDER))]
-    return [("case", case_p, None),
-            ("bezel", M["bezel"].translate([0, 0, -LIP_BOT]), Pos(0, 0, -LIP_BOT) * B["bezel"]),   # right way up
-            ("carrier", M["carrier"], B["carrier"]), cap, ("crown_sleeves", to_manifold(sheet), sheet)] + rings + [
-            ("thread_coupon", coupon, None), ("crystal_dummy", to_manifold(B["crystal"]), B["crystal"])]
+    """Print-oriented (name, manifold, B-rep for STEP or None)."""
+    out = [("case", M["case"].translate([0, 0, -Z_BED]), None), ("cradle", M["cradle"].translate([0, 0, -Z_BED]), None),
+           ("bezel", M["bezel"].translate([0, 0, -LIP_BOT]), Pos(0, 0, -LIP_BOT) * B["bezel"])]     # right way up
+    for k, (n, d) in enumerate(zip(NOTCH_CROWNS, SOCKET_LADDER)):
+        c = Pos(0, 0, CAP_L) * (Rot(180, 0, 0) * crown_part(d, k + 1))                              # cap end down, socket up
+        out.append((n, to_manifold(c), c))
+    return out
 
 
 if __name__ == "__main__":
-    for d in (OUTDIR, CAD, RENDERS):
+    for d in (PRINT, CAD, RENDERS):
         d.mkdir(parents=True, exist_ok=True)
-    if "--plates" in sys.argv:                            # re-plate from the exported STLs only
-        make_plates()
-        sys.exit()
-    print(f"process {PROCESS}")
     static_checks()
-    print("building parts ...")
     M, B = build()
-    print("checks:")
-    for k in ("case", "bezel", "ring", "carrier", "crown", "sleeve", "crystal"):
+    print("parts:")
+    for k in ("case", "cradle", "bezel", "crown"):
         report(k, M[k], B.get(k))
-    assembly_checks(M)
+    if "--look" not in sys.argv:                          # --look: renders only, skip the slow checks
+        print("checks:")
+        cradle_checks(M)
+        assembly_checks(M)
     prints = print_parts(M, B)
-    if PROCESS == "slm":
-        metal_wall_check(M)
-        for n, m, _ in prints:
-            export(m, None, OUT[n])
-            lo, hi = np.array(m.bounding_box()[:3]), np.array(m.bounding_box()[3:])
-            mb = OUT[n].with_suffix(".stl").stat().st_size / 1e6
-            print(f"    {OUT[n].name:21s} {hi[0] - lo[0]:5.2f} x {hi[1] - lo[1]:5.2f} x {hi[2] - lo[2]:5.2f} mm, "
-                  f"{m.volume() * 2.70e-3:5.2f} g in 6061, STL {mb:.1f} MB")
-            assert m.status().name == "NoError" and len(m.decompose()) == 1 and mb < 100
-        print("exported to print/jlc:", ", ".join(n for n, _, _ in prints))
-        sys.exit()
     for n, m, p in prints:
-        if n != "crystal_dummy":
-            thin_scan(m, n)
-            overhang_scan(m, n)
-        export(m, p, OUT[n])
-    bar, block, sheet = interface_coupon()
-    overhang_scan(bar + block + sheet, "interface_coupon")
-    print("exported", ", ".join(n for n, _, _ in prints), "(bezel STEP without the thread; the case has no STEP)")
-    if "--no-plates" not in sys.argv:
-        make_plates()
-    renders(M, [(n, m) for n, m, _ in prints])
+        thin_scan(m, n)
+        overhang_scan(m + prints[1][1] if n == "case" else m, n)
+        export(m, p, n)
+    make_plates(prints)
+    renders(M, prints)
     print(f"wrote render_{VER}.png, render_parts_{VER}.png")

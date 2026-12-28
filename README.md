@@ -7,8 +7,8 @@ programming jig, and a table clock. `CLAUDE.md` holds the working rules for firm
 wrist_watch/
   watch/
     HW/PCB/          watch PCB gerbers (from the original Instructables files)
-    HW/3Dprint/      case MK III V5: watch_case.py, render.py, print/ (PLA STL + Bambu plates), print/jlc/ (the
-                     same shape for SLM aluminum), cad/ (STEP), renders/, ref/ (fit photos), archive/V1..V4/
+    HW/3Dprint/      case MK III V6 (thin PLA watch): watch_case.py, render.py, print/ (STL + Bambu plates), cad/ (STEP),
+                     renders/, ref/ (fit photos), archive/V1..V5/ (V5 is the start of the SLM aluminum version)
     SW/              firmware: binaryWatch/ (current), simpleTime/ (old, known good), tests/ (PC logic tests
                      and an emulator run), libraries/ (RTClib, Adafruit BusIO, LowPower). See SW/README.md
   programming_jig/
@@ -24,7 +24,8 @@ table_clock/         table_clock.ino
 The `HW/3Dprint/` folders are the masters (moved here from the 3Dprints workspace on 2026-12-22). Lab print
 orders are still logged in `Agents/3Dprints/PRINT_LOG.md`, because the weekly filament budget is shared.
 
-State on 2026-12-22:
+State on 2026-12-28:
 - `binaryWatch` firmware is written and tested on the PC and in an emulator, **not yet on the watch**.
-- Case V4 and jig base V4 are designed on estimated switch dimensions and **not printed**
-  (`wrist_watch/watch/HW/3Dprint/README.md`, "Measure before printing").
+- Case V6 is designed on the user's caliper measurements and **not printed yet** (`wrist_watch/watch/HW/3Dprint/README.md`).
+- Jig base V4 still rests on estimates and a 1.57 mm PCB. The board is 0.96 mm, so the pogo pins would compress only about
+  0.28 mm instead of 0.89.
