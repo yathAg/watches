@@ -45,10 +45,11 @@ STEP files are in `cad/`: the bezel's is without the thread, and the case and cr
 
 | Job | Main nozzle (AMS) | Auxiliary nozzle (external spool) | Sliced |
 |---|---|---|---|
-| `watch_case_black_V6.3mf` | black PLA | PETG, black if possible | 10.5 g PLA + 5.1 g PETG (with the prime tower), 99 min |
-| `watch_case_gray_V6.3mf` | light gray PLA | not used | 1.3 g, 19 min |
+| `watch_case_black_V6.3mf` | black PLA | PETG, black if possible | 8.0 g PLA + 2.9 g PETG, 80 min |
+| `watch_case_gray_V6.3mf` with the programming jig's `jig_lid_V3.stl` on the same bed | light gray PLA | not used | 3.5 g, 35 min |
 
 - `interface_shells=1` and an infill pattern that allows 100 % (`zig-zag`) are needed. `prints.py` must be given the first one with `--set`.
+- No prime tower: each material has its own nozzle, and the X2D purges in the waste chute at every nozzle change. The tower cost 4.7 g and 18 min. If the first lines after a change come out thin, slice with `--set enable_prime_tower=1`.
 - The bed runs at 70 °C in the first job because of the PETG.
 - Only the four lug feet touch the bed in PLA. Everything else sits on the PETG at zero gap, on layer boundaries.
 

@@ -8,7 +8,7 @@ programmer outline, USB-C, CP2102N, AMS1117, 0805s, J13/J15 headers; dial PCB wi
 LED grid, the C&K PTS647 side switch under the dial (estimated position, as in the jig script) and a CR2032 underneath.
 
     python render.py  ->  renders/render_unlocked / render_locked / render_exploded / render_cutaway .png and
-                          render_assembly_V4.png (assembled, cut through the switch axis)
+                          render_assembly_V5.png (assembled, cut through the switch axis)
 """
 import csv
 from math import cos, radians, sin
@@ -312,9 +312,9 @@ def main():
            sub="M3 x 10 from the top: base ear -> programmer -> nut in the tray | lip on the dial rim | "
                "pegs and pogo pins behind")
     render(cut(stack + pogo_pins(J.COMPRESS) + dial(J.PCB_BOT) + lid_locked, J.SW_Y, "y"),
-           HERE / "renders" / "render_assembly_V4.png", azim=90, elev=12, dist=3.2,
+           HERE / "renders" / "render_assembly_V5.png", azim=90, elev=12, dist=3.2,
            frame=[(-28, J.SW_Y - 6, -8), (28, J.SW_Y, 15)],
-           title="Assembled, cut through the side switch (base V4)",
+           title="Assembled, cut through the side switch (base V4, lid V3)",
            sub=f"dial LED side up on the pogo pins, lid locked | PTS647 button in the base slot at 3 o'clock (left), "
                f"over the H4 peg | pin guides D{J.GUIDE_D}")
 
