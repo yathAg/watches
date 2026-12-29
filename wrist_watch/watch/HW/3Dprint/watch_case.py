@@ -9,7 +9,8 @@ archive/V5/ (one shape for PLA and SLM 6061, drawn for a 36 mm crystal) with the
   BEZEL    Light gray PLA. Screws on (right-hand, pitch 1.0). Its lip reaches the PCB rim CLAMP before its cone reaches the
            case, so the board is always clamped. The crystal is glued into its top recess, flush.
   CROWN    Light gray PLA, one piece: a straight sleeve with a straight socket, press-fit on the switch rod, and a fluted
-           cap. A ladder of four sockets (SOCKET_LADDER), marked by 1-4 notches in the sleeve's end.
+           cap. A ladder of six sockets (SOCKET_LADDER), marked by 1-6 notches in the sleeve's end. Crown V7 (2026-12-29):
+           none of V6's four (2.10-2.25) went on the D2.22 rod: even the largest was sliced as 2.21.
   CRADLE   PETG, thrown away. Fills everything between the bed and the curved underside at zero gap. PETG and PLA do not
            weld, so the underside prints on a solid surface and the cradle pulls off downward (tab at 9 o'clock).
 
@@ -33,10 +34,11 @@ Print on genesis (X2D), 0.08 mm layers, 3 walls, Arachne, 100 % infill; files ar
   watch_case_black_V6.3mf  slot 1 black PLA: case, back down, only the four lug feet touch the bed. Slot 2 PETG: cradle.
                            Main nozzle PLA, auxiliary nozzle PETG. interface_shells = 1. Every underside face lies on a layer
                            boundary (first layer 0.2, then 0.08).
-  watch_case_gray_V6.3mf   light gray PLA: bezel the right way up (lip down), crowns standing on their caps.
+  bezel_V6, crown_*_V7     light gray PLA: bezel the right way up (lip down), crowns standing on their caps.
 Hardware: PTS647 switch (fitted), 2x 20 mm spring bars, a 38 x 1.0 flat crystal, CA or UV glue.
 
     python watch_case.py     -> checks, print/*_V6.stl, cad/*_V6.step, print/*_V6.3mf, renders/render_V6.png, render_parts_V6.png
+    python watch_case.py --crown  -> only the crowns: checks, print/crown_*_V7.stl, cad/crown_*_V7.step
     python render.py         -> renders/assembly_V6.png (steps) and assembly_full_V6.png
 """
 import struct
@@ -53,6 +55,7 @@ HERE = Path(__file__).parent
 PRINT, CAD, RENDERS = HERE / "print", HERE / "cad", HERE / "renders"
 SEG = 128
 VER = "V6"
+CROWN_VER = "V7"
 
 # --- print layers: every face over PETG and every seat lies on a layer boundary ---
 LAYER, FIRST = 0.08, 0.2
@@ -177,8 +180,10 @@ TAB = (5.0, 8.0, 1.24)                             # pull tab at 9 o'clock: past
 # --- crown: one piece, straight socket, press fit on the switch rod ---
 HOLE_D, HOLE_FLAT = 4.3, 1.15                      # wall hole (teardrop, flat-topped)
 SLEEVE_D = 3.6
-SOCKET_LADDER = (2.25, 2.20, 2.15, 2.10)           # 1-4 notches. V3's 2.40 was slightly loose; the rod is 2.15-2.22
+SOCKET_LADDER = (2.30, 2.34, 2.38, 2.42, 2.46, 2.50)   # 1-6 notches. The rod is 2.22-2.15; V6's 2.25 and less didn't go on
+                                                   # (genesis), V3's 2.40 was slightly loose (lab)
 SOCKET_D = SOCKET_LADDER[0]
+SOCKET_LEAD = (0.15, 0.3)                          # lead-in at the mouth: radius, depth
 RECESS_R = 20.1                                    # stop face in the flank
 CAP_D = 5.8
 RECESS_D = CAP_D + 0.8
@@ -189,8 +194,7 @@ CAP_L = FIRST + 28 * LAYER                         # 2.44
 CAP_FLUTES, FLUTE_D, FLUTE_CUT = 12, 1.0, 0.3
 
 NOTCH_CROWNS = [f"crown_s{d:.2f}".replace(".", "p") for d in SOCKET_LADDER]
-PLATES = {"black": [("#1A1A1C", "black PLA", ["case"]), ("#3A3A3E", "PETG", ["cradle"])],
-          "gray": [("#B9BCC0", "light gray PLA", ["bezel"] + NOTCH_CROWNS)]}
+PLATES = {"black": [("#1A1A1C", "black PLA", ["case"]), ("#3A3A3E", "PETG", ["cradle"])]}
 SETTINGS = {"layer_height": "0.08", "wall_loops": "3", "wall_generator": "arachne", "sparse_infill_density": "100%",
             "sparse_infill_pattern": "zig-zag",      # the default pattern is refused at 100 %
             "interface_shells": "1"}
@@ -593,7 +597,9 @@ def crown_part(socket_d=SOCKET_D, notches=1):
           for k in range(CAP_FLUTES)]
     hw = ang(0.3, SLEEVE_D / 2)
     marks = [sector(0.5, SLEEVE_D / 2 + 0.2, 45 * k - hw, 45 * k + hw, zs - 0.1, zs + 0.4) for k in range(notches)]
-    socket = revolve_rz([(0, zs - 1), (socket_d / 2, zs - 1), (socket_d / 2, SOCKET_END_R - CAP_R0), (0, SOCKET_END_R - CAP_R0)])
+    lead, deep = SOCKET_LEAD
+    socket = revolve_rz([(0, zs - 1), (socket_d / 2 + lead, zs - 1), (socket_d / 2 + lead, zs), (socket_d / 2, zs + deep),
+                         (socket_d / 2, SOCKET_END_R - CAP_R0), (0, SOCKET_END_R - CAP_R0)])
     return body - Compound(fl) - Compound(marks) - socket
 
 
@@ -664,7 +670,7 @@ def static_checks():
     assert BEZ_R - REC_R >= 1.0 and LIP_TOP - LIP_BOT >= 1.2 and MALE_R0 - LIP_IN >= 1.4, "bezel walls"
     assert TH_TURNS >= 1.2, "too little thread at full depth"
     assert SLEEVE_END_R - SW_TRAVEL >= SW_FRONT + 0.15, "crown sleeve hits the switch at full press"
-    assert (SLEEVE_D - max(SOCKET_LADDER)) / 2 >= 0.65 and (HOLE_D - SLEEVE_D) / 2 >= 0.35 - 1e-9, "crown sleeve"
+    assert (SLEEVE_D - max(SOCKET_LADDER)) / 2 >= 0.55 - 1e-9 and min(SOCKET_LADDER) >= ROD_BASE_D + 0.05 and (HOLE_D - SLEEVE_D) / 2 >= 0.35 - 1e-9, "crown sleeve"
     assert Z_CROWN - CAP_D / 2 > CASE_BOT + 0.2, "crown cap reaches the wrist"
     assert BAR_Z - BAR_HOLE_D / 2 - lug_under(BAR_Y) >= 1.2, "under the spring-bar hole < 1.2"
     assert LUG_TIP_Y - BAR_Y - BAR_HOLE_D / 2 >= 1.0, "spring-bar hole closer than 1.0 to the lug tip"
@@ -815,9 +821,10 @@ def export(man, part, name):
     """STL from the manifold (print orientation), STEP from the B-rep (bezel without the thread; no case STEP)."""
     lo = man.bounding_box()[2]
     assert abs(lo) < 1e-3, f"{name} min Z {lo}"
-    write_stl(man, PRINT / f"{name}_{VER}.stl")
+    ver = CROWN_VER if name.startswith("crown") else VER
+    write_stl(man, PRINT / f"{name}_{ver}.stl")
     if part is not None:
-        export_step(part, str(CAD / f"{name}_{VER}.step"))
+        export_step(part, str(CAD / f"{name}_{ver}.step"))
 
 
 def make_plates(prints):
@@ -826,15 +833,7 @@ def make_plates(prints):
     import bambu3mf
     man = {n: m for n, m, _ in prints}
     for key, slots in PLATES.items():
-        parts, x = [], 0.0
-        if key == "black":
-            parts = [(n, man[n], s + 1) for s, (_, _, names) in enumerate(slots) for n in names]
-        else:
-            for n in slots[0][2]:
-                lo, hi = man[n].bounding_box()[:3], man[n].bounding_box()[3:]
-                y = 0.0 if n == "bezel" else 14.0 * (len(parts) - 1) - 21.0
-                parts.append((n, man[n].translate([x - lo[0], y - (lo[1] + hi[1]) / 2, -lo[2]]), 1))
-                x = hi[0] - lo[0] + 6.0 if n == "bezel" else x
+        parts = [(n, man[n], k + 1) for k, (_, _, names) in enumerate(slots) for n in names]
         path = PRINT / f"watch_case_{key}_{VER}.3mf"
         bambu3mf.write(path, path.stem, parts, [c for c, _, _ in slots], settings=SETTINGS, printer="x2d")
         print(f"  {path.name}: " + "; ".join(f"slot {i + 1} {lab}: {', '.join(ns)}" for i, (_, lab, ns) in enumerate(slots)))
@@ -951,6 +950,11 @@ def print_parts(M, B):
     """Print-oriented (name, manifold, B-rep for STEP or None)."""
     out = [("case", M["case"].translate([0, 0, -Z_BED]), None), ("cradle", M["cradle"].translate([0, 0, -Z_BED]), None),
            ("bezel", M["bezel"].translate([0, 0, -LIP_BOT]), Pos(0, 0, -LIP_BOT) * B["bezel"])]     # right way up
+    return out + crowns()
+
+
+def crowns():
+    out = []
     for k, (n, d) in enumerate(zip(NOTCH_CROWNS, SOCKET_LADDER)):
         c = Pos(0, 0, CAP_L) * (Rot(180, 0, 0) * crown_part(d, k + 1))                              # cap end down, socket up
         out.append((n, to_manifold(c), c))
@@ -961,6 +965,13 @@ if __name__ == "__main__":
     for d in (PRINT, CAD, RENDERS):
         d.mkdir(parents=True, exist_ok=True)
     static_checks()
+    if "--crown" in sys.argv:                             # the crowns alone
+        for n, m, p in crowns():
+            thin_scan(m, n)
+            overhang_scan(m, n)
+            assert len(m.decompose()) == 1 and p.is_valid, n
+            export(m, p, n)
+        sys.exit()
     M, B = build()
     print("parts:")
     for k in ("case", "cradle", "bezel", "crown"):

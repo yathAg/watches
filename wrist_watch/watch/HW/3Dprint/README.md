@@ -2,7 +2,7 @@
 
 A PLA watch to wear until the aluminum one: black case, light gray bezel and crown, 38 x 1.0 mm crystal. It is 42 mm wide and **10.1 mm thick** at the centre (V5 11.4, V3 13.3). Three parts, no carrier, no springs, no screws. The design started as a redesign of Sverd Industries' MK II case (`wrist_watch/instructibles_archive/`).
 
-**The case is printed and came out perfect** (user, 2026-12-29), our first part on a PETG support. The bezel and the crowns are not printed yet.
+**The case is printed and came out perfect** (user, 2026-12-29), our first part on a PETG support. The bezel is perfect too. **None of the four V6 crowns fit:** their sockets (2.10 to 2.25) were drawn no larger than the 2.22 rod, and printed holes come out smaller. Crown V7 has larger sockets and is not printed yet.
 
 ![Full assembly](renders/assembly_full_V6.png)
 
@@ -31,7 +31,7 @@ Still estimated: the height of the rod below the PCB (2.33 ± 0.08; the sleeve h
 | Case | `case_V6` | One piece. The flank rounds under to a Ø35 back and the lugs curve 1.64 mm down toward the wrist. The PCB lies on a ledge inside. |
 | Cradle | `cradle_V6` | PETG, thrown away. Fills the space between the bed and the curved underside. Tab at 9 o'clock. |
 | Bezel | `bezel_V6` | Screws on clockwise, about two turns. Holds the crystal and clamps the PCB. |
-| Crown | `crown_s2p25_V6`, `s2p20`, `s2p15`, `s2p10` | One piece, straight socket, press-fit on the switch rod. Sockets Ø2.25, 2.20, 2.15, 2.10, marked by 1 to 4 notches in the sleeve's end. |
+| Crown | `crown_s2p30_V7`, `s2p34`, `s2p38`, `s2p42`, `s2p46`, `s2p50` | One piece, straight socket with a short lead-in, press-fit on the switch rod. Sockets Ø2.30 to 2.50, marked by 1 to 6 notches in the sleeve's end (1 = tightest). Use one. |
 
 STEP files are in `cad/`: the bezel's is without the thread, and the case and cradle have none (they are stacks of 0.08 mm slabs).
 
@@ -41,12 +41,13 @@ STEP files are in `cad/`: the bezel's is without the thread, and the case and cr
 
 ## Printing on genesis
 
-0.08 mm layers, 3 walls, Arachne, 100 % infill. Both files are Bambu projects for the X2D and slice without warnings.
+0.08 mm layers, 3 walls, Arachne, 100 % infill. All jobs slice without warnings.
 
 | Job | Main nozzle (AMS) | Auxiliary nozzle (external spool) | Sliced |
 |---|---|---|---|
 | `watch_case_black_V6.3mf` | black PLA | PETG, black if possible | 10.5 g PLA + 5.1 g PETG with the prime tower, 98 min |
-| `watch_case_gray_V6.3mf` (bezel, 4 crowns) | light gray PLA | not used | 1.4 g, 19 min |
+| `bezel_V6.stl` | light gray PLA | not used | printed on 2026-12-29 with the V6 crowns |
+| the six `crown_*_V7.stl` on one bed | light gray PLA | not used | 0.5 g, 16 min |
 
 - `interface_shells=1` and an infill pattern that allows 100 % (`zig-zag`) are needed. `prints.py` must be given the first one with `--set`.
 - **Keep the prime tower on.** Without it the case had stringing and layer separation (user, 2026-12-29): the nozzles change on nearly every layer.
@@ -60,7 +61,7 @@ STEP files are in `cad/`: the bezel's is without the thread, and the case and cr
 2. **Crystal into the bezel** with a thin bead of CA or UV glue on the seat. Press it flat and let it cure.
 3. **PCB in, LEDs up.** Raise the 9 o'clock side a few degrees, feed the switch rod into the hole at 3 o'clock, then press the board flat. If it doesn't sit flat, look at the two cut leads of the switch: they must not stand out more than about 0.2 mm below its body. If the rim is tight, sand the pocket's edge.
 4. **Bezel on**, clockwise, hand tight.
-5. **Crown.** Take the largest socket (fewest notches) that needs a firm push. Push until the cap stops in the recess, then let go. The switch spring moves it back out by 0.25 mm, so a press always ends at the switch's own stop.
+5. **Crown.** Start with the 6-notch crown (the loosest) and go down one notch at a time. Keep the first one that needs a firm push. Push until the cap stops in the recess, then let go. The switch spring moves it back out by 0.25 mm, so a press always ends at the switch's own stop.
 6. **Straps**, 20 mm, on spring bars. The Ø1.3 holes are used as printed. 12 o'clock has room for a 4.0 mm thick strap end, 6 o'clock for 3.5.
 
 To open: pull the crown off, unscrew the bezel, lift the PCB out with its 9 o'clock side first.
