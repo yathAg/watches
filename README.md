@@ -26,7 +26,7 @@ orders are still logged in `Agents/3Dprints/PRINT_LOG.md`, because the weekly fi
 
 State on 2026-12-29:
 - `binaryWatch` firmware is written and tested on the PC and in an emulator, **not yet on the watch**.
-- Case V6 (black, on its PETG cradle) and its gray bezel are printed and came out perfect. None of the four V6 crowns fit
-  (sockets too small); six crowns V7 with larger sockets are **not printed yet**.
+- Case V6 (black, on its PETG cradle) and its gray bezel are printed and came out perfect. The crown's
+  socket size is found (2.50); crown V8 with a longer sleeve and a red Y is **not printed yet**.
 - The programming jig is redrawn without screws, for the real 0.96 mm board and the new switch (tray V2, base V5, lid V3, two keys). It prints on
   its own at 0.2 mm layers; no print result heard yet.

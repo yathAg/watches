@@ -26,6 +26,7 @@ EDGE_C = np.array([0.10, 0.10, 0.12])
 CASE_C = (0.17, 0.17, 0.19)         # black PLA
 BEZEL_C = (0.74, 0.75, 0.77)        # light gray PLA
 CROWN_C = BEZEL_C
+LETTER_C = (0.78, 0.06, 0.18)       # red PLA
 CRADLE_C = (0.95, 0.62, 0.22)       # PETG, shown orange so it reads
 DIAL_C = (0.13, 0.13, 0.16)
 BLACK_C = (0.10, 0.10, 0.11)
@@ -249,9 +250,13 @@ def raster(items, glass=(), azim=-60, elev=30, dist=3.4, frame=None, size=(1800,
 
 
 # ---------- sheets ----------
+def crown_items(M, dx=0.0):
+    return [((M["crown"] - M["letter"]).translate([dx, 0, 0]), CROWN_C), (M["letter"].translate([dx, 0, 0]), LETTER_C)]
+
+
 def steps(M, straps):
     body = [(M["case"], CASE_C, True)]
-    bez, crown, cry, D = [(M["bezel"], BEZEL_C)], [(M["crown"], CROWN_C)], M["crystal"], dial()
+    bez, crown, cry, D = [(M["bezel"], BEZEL_C)], crown_items(M), M["crystal"], dial()
     lift = lambda items, dz: [(m.translate([0, 0, dz]), c, *r) for m, c, *r in items]
     frame = [(-28, -28, -4), (30, 28, 30)]
     kw = dict(azim=-58, elev=28, dist=3.0, frame=frame, size=(1000, 760), shadow=False)
@@ -270,9 +275,9 @@ def steps(M, straps):
     S.append((img, pr, [((0, -24, 24), (-17, -17, 24))], "4  Bezel on",
               "Screw it on clockwise, about two turns, until it is hand tight.\nIts lip then clamps the PCB. A hairline gap under the bezel is normal."))
     asm = body + D + bez
-    img, pr = raster(asm + [(M["crown"].translate([9, 0, 0]), CROWN_C)], glass=[cry], **kw)
+    img, pr = raster(asm + crown_items(M, 9), glass=[cry], **kw)
     S.append((img, pr, [((W.CAP_R0 + 8, W.SW_Y - 7, W.Z_CROWN - 3), (W.CAP_R0 + 1, W.SW_Y - 7, W.Z_CROWN - 3))],
-              "5  Press the crown on", "Take the largest socket (fewest notches) that needs a firm push. Push until\nthe cap stops in the recess, let go: it springs back 0.25."))
+              "5  Press the crown on", f"Push until the switch rod reaches the bottom of the socket. The cap then\nstays {W.SW_TRAVEL + W.CAP_GAP:.2f} mm clear of the case, so the switch can click."))
     img, pr = raster(asm + crown + straps, glass=[cry], azim=-58, elev=28, dist=3.0,
                      frame=[(-28, -60, -30), (30, 60, 14)], size=(1000, 760), shadow=False)
     S.append((img, pr, [], "6  Straps", f"The {W.BAR_HOLE_D} mm bar holes are used as printed. Fit 20 mm\nleather straps on 20 mm spring bars."))
@@ -301,14 +306,14 @@ def silhouette(m):
 
 def full(M, straps):
     D = dial()
-    asm = [(M["case"], CASE_C, True), (M["bezel"], BEZEL_C), (M["crown"], CROWN_C)] + D
+    asm = [(M["case"], CASE_C, True), (M["bezel"], BEZEL_C)] + crown_items(M) + D
     hero, _ = raster(asm + straps, glass=[M["crystal"]], azim=-62, elev=30, dist=2.7,
                      frame=[(-26, -48, -24), (28, 48, 14)], size=(1500, 1300), top=0.02)
     low, _ = raster(asm, glass=[M["crystal"]], azim=-20, elev=-28, dist=3.0, size=(900, 560), shadow=False)
     fig = plt.figure(figsize=(24, 13))
     fig.text(0.015, 0.985, f"Watch case MK III {W.VER}: full assembly", fontsize=28, weight="bold", color="#2b2b2b", va="top")
     fig.text(0.015, 0.95, f"D42 x {W.BEZ_TOP - W.CASE_BOT:.1f} mm at the centre, 51 mm lug to lug, 20 mm straps. "
-             "Black PLA case, light gray PLA bezel and crown.", fontsize=14, color="#555", va="top")
+             "Black PLA case, light gray PLA bezel and crown, red Y.", fontsize=14, color="#555", va="top")
     ax = fig.add_axes([0.0, 0.0, 0.55, 0.93]); ax.imshow(hero); ax.set_axis_off()
 
     # side view vs MK II, and the underside
@@ -342,9 +347,9 @@ def full(M, straps):
               ("PTS647 switch (on the PCB back)", (15.5, 1.5), (-3, -4.6), "left"),
               ("bezel: its lip clamps the PCB rim", (19.6, 8.2), (25.5, 11.4), "left"),
               (f"thread P{W.TH_P}", (19.4, 6.2), (25.5, 8.6), "left"),
-              ("dished recess = crown stop", (20.4, 4.6), (25.5, 6.0), "left"),
+              ("dished recess, never touched", (20.4, 4.6), (25.5, 6.0), "left"),
               ("crown, one piece", (22.4, 2.5), (25.5, 3.0), "left"),
-              ("straight socket,\npress-fit on the switch rod", (18.6, 0.2), (25.5, -2.6), "left")]
+              ("straight socket, press-fit;\nthe rod ends on its bottom", (18.6, 0.2), (25.5, -2.6), "left")]
     for t, xy, txt, ha in labels:
         ax.annotate(t, xy, txt, fontsize=12, color="#222", ha=ha, va="center",
                     arrowprops=dict(arrowstyle="-", color="#666", lw=0.8, shrinkA=3, shrinkB=1))

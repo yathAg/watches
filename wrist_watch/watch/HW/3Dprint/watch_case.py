@@ -8,9 +8,10 @@ archive/V5/ (one shape for PLA and SLM 6061, drawn for a 36 mm crystal) with the
            only where the parts under the PCB are (KEEPOUTS). Female thread and a 45 deg cone in the top of the bore.
   BEZEL    Light gray PLA. Screws on (right-hand, pitch 1.0). Its lip reaches the PCB rim CLAMP before its cone reaches the
            case, so the board is always clamped. The crystal is glued into its top recess, flush.
-  CROWN    Light gray PLA, one piece: a straight sleeve with a straight socket, press-fit on the switch rod, and a fluted
-           cap. A ladder of six sockets (SOCKET_LADDER), marked by 1-6 notches in the sleeve's end. Crown V7 (2026-12-29):
-           none of V6's four (2.10-2.25) went on the D2.22 rod: even the largest was sliced as 2.21.
+  CROWN    One piece, V8 (2026-12-29): a straight sleeve with a straight D2.50 socket, press-fit on the switch rod, and a fluted cap in
+           light gray PLA with a red Y flush in its face. The rod ends on the socket's bottom, so the crown can't creep toward the
+           case: the cap stays CAP_GAP clear of it even when the switch is fully pressed. History: V6's sockets (2.10-2.25) didn't go on
+           the rod; of V7's six the 2.50 fitted best, but its cap almost touched the case and the click was weak (user).
   CRADLE   PETG, thrown away. Fills everything between the bed and the curved underside at zero gap. PETG and PLA do not
            weld, so the underside prints on a solid surface and the cradle pulls off downward (tab at 9 o'clock).
 
@@ -34,11 +35,12 @@ Print on genesis (X2D), 0.08 mm layers, 3 walls, Arachne, 100 % infill; files ar
   watch_case_black_V6.3mf  slot 1 black PLA: case, back down, only the four lug feet touch the bed. Slot 2 PETG: cradle.
                            Main nozzle PLA, auxiliary nozzle PETG. interface_shells = 1. Every underside face lies on a layer
                            boundary (first layer 0.2, then 0.08).
-  bezel_V6, crown_*_V7     light gray PLA: bezel the right way up (lip down), crowns standing on their caps.
+  bezel_V6.stl             light gray PLA, the right way up (lip down).
+  crown_V8.3mf             slot 1 light gray PLA, slot 2 red PLA (the Y, first layers), both on the main nozzle; stands on its cap.
 Hardware: PTS647 switch (fitted), 2x 20 mm spring bars, a 38 x 1.0 flat crystal, CA or UV glue.
 
     python watch_case.py     -> checks, print/*_V6.stl, cad/*_V6.step, print/*_V6.3mf, renders/render_V6.png, render_parts_V6.png
-    python watch_case.py --crown  -> only the crowns: checks, print/crown_*_V7.stl, cad/crown_*_V7.step
+    python watch_case.py --crown  -> only the crown: checks against print/case_V6.stl, print/crown_V8.3mf, cad/crown_V8.step
     python render.py         -> renders/assembly_V6.png (steps) and assembly_full_V6.png
 """
 import struct
@@ -55,7 +57,7 @@ HERE = Path(__file__).parent
 PRINT, CAD, RENDERS = HERE / "print", HERE / "cad", HERE / "renders"
 SEG = 128
 VER = "V6"
-CROWN_VER = "V7"
+CROWN_VER = "V8"
 
 # --- print layers: every face over PETG and every seat lies on a layer boundary ---
 LAYER, FIRST = 0.08, 0.2
@@ -180,20 +182,21 @@ TAB = (5.0, 8.0, 1.24)                             # pull tab at 9 o'clock: past
 # --- crown: one piece, straight socket, press fit on the switch rod ---
 HOLE_D, HOLE_FLAT = 4.3, 1.15                      # wall hole (teardrop, flat-topped)
 SLEEVE_D = 3.6
-SOCKET_LADDER = (2.30, 2.34, 2.38, 2.42, 2.46, 2.50)   # 1-6 notches. The rod is 2.22-2.15; V6's 2.25 and less didn't go on
-                                                   # (genesis), V3's 2.40 was slightly loose (lab)
-SOCKET_D = SOCKET_LADDER[0]
+SOCKET_D = 2.50                                    # best of V7's 2.30-2.50 on the 2.22-2.15 rod (user, 2026-12-29)
 SOCKET_LEAD = (0.15, 0.3)                          # lead-in at the mouth: radius, depth
 RECESS_R = 20.1                                    # stop face in the flank
 CAP_D = 5.8
 RECESS_D = CAP_D + 0.8
-CAP_R0 = RECESS_R + SW_TRAVEL                      # 20.35: cap inner face at rest
+CAP_GAP = 0.5                                      # still free under the cap at full press (user: "pipe 0.5 mm longer")
+CAP_R0 = RECESS_R + SW_TRAVEL + CAP_GAP            # 20.85: cap inner face at rest
 SLEEVE_END_R = 17.35                               # sleeve's inner end at rest: 0.2 off the switch at full press
-SOCKET_END_R = SW_TIP_R + 0.4                      # 21.0: the rod may be 0.4 longer than measured
+SOCKET_END_R = CAP_R0 - 3 * LAYER                  # 20.61, on a layer boundary: the rod (tip r 20.6) ends here
 CAP_L = FIRST + 28 * LAYER                         # 2.44
 CAP_FLUTES, FLUTE_D, FLUTE_CUT = 12, 1.0, 0.3
+LETTER_T = FIRST + 3 * LAYER                       # 0.44 deep: the first four layers
+LETTER = [(-0.47, -2.0), (0.47, -2.0), (0.47, -0.3), (1.5, 1.5), (0.463, 1.5), (0, 0.69), (-0.463, 1.5), (-1.5, 1.5), (-0.47, -0.3)]   # Y
+CROWN_COLOURS = ("#B9BCC0", "#C8102E")             # light gray, red
 
-NOTCH_CROWNS = [f"crown_s{d:.2f}".replace(".", "p") for d in SOCKET_LADDER]
 PLATES = {"black": [("#1A1A1C", "black PLA", ["case"]), ("#3A3A3E", "PETG", ["cradle"])]}
 SETTINGS = {"layer_height": "0.08", "wall_loops": "3", "wall_generator": "arachne", "sparse_infill_density": "100%",
             "sparse_infill_pattern": "zig-zag",      # the default pattern is refused at 100 %
@@ -586,26 +589,44 @@ def bezel_part():
 
 
 # ---------- crown ----------
-def crown_part(socket_d=SOCKET_D, notches=1):
-    """Crown in its own frame: z = 0 at the cap's inner face, +z outward, the sleeve at z < 0. Straight sides, straight
-    socket. `notches` 0.6 x 0.4 slots in the sleeve's end tell the socket size."""
+def crown_part():
+    """Crown in its own frame: z = 0 at the cap's inner face, +z outward, the sleeve at z < 0. Straight sides, straight socket."""
     r, zs = CAP_D / 2, SLEEVE_END_R - CAP_R0
     body = revolve_rz([(0, zs), (SLEEVE_D / 2, zs), (SLEEVE_D / 2, 0), (r - 0.1, 0), (r, 0.1), (r, CAP_L - 0.3),
                        (r - 0.3, CAP_L), (0, CAP_L)])
     rc = r + FLUTE_D / 2 - FLUTE_CUT
     fl = [disc(rc * cos(2 * pi * k / CAP_FLUTES), rc * sin(2 * pi * k / CAP_FLUTES), FLUTE_D, -0.01, CAP_L + 1, 32)
           for k in range(CAP_FLUTES)]
-    hw = ang(0.3, SLEEVE_D / 2)
-    marks = [sector(0.5, SLEEVE_D / 2 + 0.2, 45 * k - hw, 45 * k + hw, zs - 0.1, zs + 0.4) for k in range(notches)]
     lead, deep = SOCKET_LEAD
-    socket = revolve_rz([(0, zs - 1), (socket_d / 2 + lead, zs - 1), (socket_d / 2 + lead, zs), (socket_d / 2, zs + deep),
-                         (socket_d / 2, SOCKET_END_R - CAP_R0), (0, SOCKET_END_R - CAP_R0)])
-    return body - Compound(fl) - Compound(marks) - socket
+    socket = revolve_rz([(0, zs - 1), (SOCKET_D / 2 + lead, zs - 1), (SOCKET_D / 2 + lead, zs), (SOCKET_D / 2, zs + deep),
+                         (SOCKET_D / 2, SOCKET_END_R - CAP_R0), (0, SOCKET_END_R - CAP_R0)])
+    return body - Compound(fl) - socket
+
+
+def letter_part():
+    """The red Y, flush in the cap's face. It is part of the crown's volume: cut it out of the gray body."""
+    return prism(LETTER, CAP_L - LETTER_T, CAP_L)
 
 
 def crown_assembled(crown, travel=0.0):
-    """Crown frame -> case frame (axis along +x at the switch), pushed in by `travel`."""
-    return Pos(CAP_R0 - travel, SW_Y, Z_CROWN) * (Rot(0, 90, 0) * crown)
+    """Crown frame -> case frame (axis along +x at the switch, the Y upright), pushed in by `travel`."""
+    return Pos(CAP_R0 - travel, SW_Y, Z_CROWN) * (Rot(0, 90, 0) * (Rot(0, 0, 90) * crown))
+
+
+def crown_checks(case, body):
+    """Crown on the switch: free at full press, and what stops it if it is pushed further."""
+    at = lambda t: to_manifold(crown_assembled(crown_part(), t))                                                    # noqa: E731
+    for t in (0.0, SW_TRAVEL, SW_TRAVEL + CAP_GAP - 0.02):
+        v = overlap(at(t), case), overlap(at(t), body)
+        print(f"  crown pressed {t:.2f}: vs case {v[0]:.3f}, vs switch body {v[1]:.3f} mm3")
+        assert v[0] < 0.02 and (v[1] < 0.02 or t > SW_TRAVEL), "crown hits something"
+    stop = overlap(at(SW_TRAVEL + CAP_GAP + 0.05), case) / 0.05
+    print(f"  crown: {SW_TRAVEL + CAP_GAP:.2f} free at rest, {CAP_GAP:.2f} at full press; stop face {stop:.1f} mm2 of the recess")
+    assert stop > 3, "the crown has too little stop face in the recess"
+    assert -0.02 <= SOCKET_END_R - SW_TIP_R <= 0.05, "the rod should end on the socket's bottom"
+    edge = min(CAP_D / 2 - 0.3 - sqrt(x * x + y * y) for x, y in LETTER)
+    print(f"  letter: {edge:.2f} of gray around it, {LETTER_T:.2f} deep")
+    assert edge >= 0.42, "less than one line of gray around the letter"
 
 
 def crystal_part():
@@ -670,7 +691,7 @@ def static_checks():
     assert BEZ_R - REC_R >= 1.0 and LIP_TOP - LIP_BOT >= 1.2 and MALE_R0 - LIP_IN >= 1.4, "bezel walls"
     assert TH_TURNS >= 1.2, "too little thread at full depth"
     assert SLEEVE_END_R - SW_TRAVEL >= SW_FRONT + 0.15, "crown sleeve hits the switch at full press"
-    assert (SLEEVE_D - max(SOCKET_LADDER)) / 2 >= 0.55 - 1e-9 and min(SOCKET_LADDER) >= ROD_BASE_D + 0.05 and (HOLE_D - SLEEVE_D) / 2 >= 0.35 - 1e-9, "crown sleeve"
+    assert (SLEEVE_D - SOCKET_D) / 2 >= 0.55 - 1e-9 and SOCKET_D >= ROD_BASE_D + 0.05 and (HOLE_D - SLEEVE_D) / 2 >= 0.35 - 1e-9, "crown sleeve"
     assert Z_CROWN - CAP_D / 2 > CASE_BOT + 0.2, "crown cap reaches the wrist"
     assert BAR_Z - BAR_HOLE_D / 2 - lug_under(BAR_Y) >= 1.2, "under the spring-bar hole < 1.2"
     assert LUG_TIP_Y - BAR_Y - BAR_HOLE_D / 2 >= 1.0, "spring-bar hole closer than 1.0 to the lug tip"
@@ -770,12 +791,7 @@ def assembly_checks(M):
     print(f"  bezel unscrewing 3 turns: worst overlap {worst:.3f} mm3; pulled straight up {hold:.1f}; wrong hand {wrong:.1f}")
     assert worst < 0.05 and wrong > 0.5 and hold > 0.5
     tilt_in_check(M)
-    v = overlap(M["crown_in"], M["case"]), overlap(M["crown_in"], M["body"])
-    print(f"  crown pressed {SW_TRAVEL}: vs case {v[0]:.3f}, vs switch body {v[1]:.3f} mm3")
-    assert max(v) < 0.05
-    stop = overlap(M["crown_in"].translate([-0.05, 0, 0]), M["case"]) / 0.05
-    print(f"  crown stop face: {stop:.1f} mm2 of the recess")
-    assert stop > 3, "the crown has too little stop face in the recess"
+    crown_checks(M["case"], M["body"])
 
 
 def cradle_checks(M):
@@ -821,10 +837,9 @@ def export(man, part, name):
     """STL from the manifold (print orientation), STEP from the B-rep (bezel without the thread; no case STEP)."""
     lo = man.bounding_box()[2]
     assert abs(lo) < 1e-3, f"{name} min Z {lo}"
-    ver = CROWN_VER if name.startswith("crown") else VER
-    write_stl(man, PRINT / f"{name}_{ver}.stl")
+    write_stl(man, PRINT / f"{name}_{VER}.stl")
     if part is not None:
-        export_step(part, str(CAD / f"{name}_{ver}.step"))
+        export_step(part, str(CAD / f"{name}_{VER}.step"))
 
 
 def make_plates(prints):
@@ -941,7 +956,7 @@ def build():
     M = {"case": case_part(), "cradle": cradle(), "bezel": bez_m, "crystal": to_manifold(Pos(0, 0, CRYSTAL_BOT) * cry),
          "pcb": pcb, "switch": sw, "parts": parts,
          "body": Manifold.extrude(switch_cs(), HANG_SWITCH).translate([0, 0, PCB_BOT - HANG_SWITCH]),
-         "crown": to_manifold(crown_assembled(crown)), "crown_in": to_manifold(crown_assembled(crown, SW_TRAVEL)),
+         "crown": to_manifold(crown_assembled(crown)), "letter": to_manifold(crown_assembled(letter_part())),
          "straps": [to_manifold(s) for s in strap_context()], "mk2": MK2_BODY}
     return M, {"bezel": bez_b, "crown": crown, "crystal": cry}
 
@@ -950,27 +965,48 @@ def print_parts(M, B):
     """Print-oriented (name, manifold, B-rep for STEP or None)."""
     out = [("case", M["case"].translate([0, 0, -Z_BED]), None), ("cradle", M["cradle"].translate([0, 0, -Z_BED]), None),
            ("bezel", M["bezel"].translate([0, 0, -LIP_BOT]), Pos(0, 0, -LIP_BOT) * B["bezel"])]     # right way up
-    return out + crowns()
-
-
-def crowns():
-    out = []
-    for k, (n, d) in enumerate(zip(NOTCH_CROWNS, SOCKET_LADDER)):
-        c = Pos(0, 0, CAP_L) * (Rot(180, 0, 0) * crown_part(d, k + 1))                              # cap end down, socket up
-        out.append((n, to_manifold(c), c))
     return out
+
+
+def crown_print():
+    """[(name, manifold, B-rep)] of the gray body and the red letter, cap end down."""
+    c = [Pos(0, 0, CAP_L) * (Rot(180, 0, 0) * p) for p in (crown_part(), letter_part())]
+    whole, y = to_manifold(c[0]), to_manifold(c[1])
+    assert abs((whole ^ y).volume() - y.volume()) < 1e-3, "the letter sticks out of the crown"
+    return [("crown", whole - y, c[0] - c[1]), ("letter_Y", y, c[1])]
+
+
+def export_crown():
+    sys.path[:0] = [str(Path.home() / ".claude/skills/3d-print")]
+    import bambu3mf
+    parts = crown_print()
+    for n, m, p in parts:
+        assert p.is_valid and len(m.decompose()) == 1 and abs(m.bounding_box()[2]) < 1e-3, n
+        thin_scan(m, n)
+    overhang_scan(parts[0][1] + parts[1][1], "crown")
+    name = f"crown_{CROWN_VER}"
+    bambu3mf.write(PRINT / f"{name}.3mf", name, [(n, m, k + 1) for k, (n, m, _) in enumerate(parts)], list(CROWN_COLOURS),
+                   settings=SETTINGS, printer="x2d")
+    export_step(Compound([p for _, _, p in parts]), str(CAD / f"{name}.step"))
+    print(f"  {name}.3mf: slot 1 light gray, slot 2 red")
+
+
+def read_stl(path):
+    b = path.read_bytes()
+    v = np.frombuffer(b[84:], np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")]))["v"].reshape(-1, 3)
+    uniq, inv = np.unique(np.round(v, 5), axis=0, return_inverse=True)
+    return Manifold(Mesh(vert_properties=uniq.astype(np.float32), tri_verts=inv.reshape(-1, 3).astype(np.uint32)))
 
 
 if __name__ == "__main__":
     for d in (PRINT, CAD, RENDERS):
         d.mkdir(parents=True, exist_ok=True)
     static_checks()
-    if "--crown" in sys.argv:                             # the crowns alone
-        for n, m, p in crowns():
-            thin_scan(m, n)
-            overhang_scan(m, n)
-            assert len(m.decompose()) == 1 and p.is_valid, n
-            export(m, p, n)
+    if "--crown" in sys.argv:                             # the crown alone, on the case as printed
+        case = read_stl(PRINT / f"case_{VER}.stl").translate([0, 0, Z_BED])
+        assert case.volume() > 1000, "case STL not readable"
+        crown_checks(case, Manifold.extrude(switch_cs(), HANG_SWITCH).translate([0, 0, PCB_BOT - HANG_SWITCH]))
+        export_crown()
         sys.exit()
     M, B = build()
     print("parts:")
@@ -985,6 +1021,7 @@ if __name__ == "__main__":
         thin_scan(m, n)
         overhang_scan(m + prints[1][1] if n == "case" else m, n)
         export(m, p, n)
+    export_crown()
     make_plates(prints)
     renders(M, prints)
     print(f"wrote render_{VER}.png, render_parts_{VER}.png")
