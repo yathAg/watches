@@ -1,9 +1,12 @@
-"""Programming jig for the binary wrist watch PCB ("dial"): tray V1, base V4, lid V3. 3 pieces:
-  TRAY  - holds the programmer board; 2 pegs up through H2/H4, M3 hex-nut pockets under H1/H3.
-  BASE  - sits on the board, guides the pogo pins, centres + keys the dial; 2 M3 x 10 socket-cap screws
-          from the top (counterbores in two ears) through H1/H3 into the tray nuts clamp base+board+tray.
+"""Programming jig for the binary wrist watch PCB ("dial"): tray V2, base V5, lid V3, 2x key V1. No screws, nuts, springs or glue:
+  TRAY  - holds the programmer board; 4 pegs up through H1-H4; a pair of posts at 12 and at 6 o'clock.
+  BASE  - sits on the board and the pegs, guides the pogo pins, centres + keys the dial; two tabs drop in between the posts.
+  KEY   - 2 of them: a flat wedge pushed sideways through the posts over each tab holds base + board + tray together.
   LID   - twist-lock clamp ring that pulls the dial down onto the pins.
 V1 (2 pieces, base self-tapped from below with 4 screws): archive/V1/ (watch_programmer_jig_V1.py, jig_*_V1.*).
+Tray V2, base V5, key V1 (2026-12-29): the two M3 x 10 screws and nuts are gone (user: "can they be avoided?"; there are none in stock).
+The lid's pull is small, about 90 gf per pin: 4 N with the four pins needed, 11 N with all twelve. The peg under the switch's button is
+0.6 lower, so the button clears it. archive/V5/ has tray V1 and base V4.
 Lid V3 (2026-12-28): the dial is 0.96 thick (calipers), not 1.57 as in the gerbers. With lid V2 the pins were compressed only 0.28. The
 lip now reaches 0.61 lower, to the dial's real top face, and its tip is slimmer (r 17.5) because it dips into the base's centring band.
 Fits base V3 (printed) and V4: neither changed. archive/V4/ has lid V2.
@@ -38,19 +41,21 @@ How it works: the lid lip sets the dial's top face at PCB_TOP, so the pins are c
 PCB_BOT = 0.89 mm (64 % of stroke). Dropped on at the entry slots, the lid sits 0.9 mm higher (pins just
 touching); a ramp in each base groove pulls it down while twisting, then the lugs ride 0.3 mm lower
 (DETENT) and pop up into the end pocket = click + end stop.
+Key: flat on top against the roofs of the two windows, 1:10 taper below that lands on the edge of the base's tab. Pushing it in
+closes any gap (+-0.4 mm for +-4 mm of travel) and friction holds it (slope 0.1, PLA on PLA slides from about 0.3).
 
 Print (exported files already oriented, min Z = 0), PLA, 0.2 mm layers, 3-4 walls, no supports:
-  jig_tray - floor on the bed. Nut pockets open on the bed face (6 mm bridge over each).
+  jig_tray - floor on the bed, posts up. Window roofs are 3.4 mm bridges.
   jig_base - programmer face on the bed. Flange pockets are tiny bridges, groove roofs 1.0 mm overhangs.
+  jig_key  - flat on its side, so its taper lies in the layers. Two needed.
   jig_lid  - top face on the bed, lip and 3 lug tabs up. Lugs are 0.9 mm overhangs. Engraved arrow on the bed face.
 Lid lugs are unevenly spaced (fits one way only); the base has flats
-facing the J13 / J15 headers so a 2x3 IDC plug clears it, and the lug tabs never sweep over them or the ears.
-Hardware: 2x M3 x 10 socket cap (DIN 912) + 2x M3 hex nuts (pressed into the tray from below).
-6 or 12 Mill-Max pins, soldered to the pads (or just dropped into the base pockets and clamped by it).
-Assembly: nuts into the tray -> programmer board onto the pegs -> base onto the pegs -> 2 screws from the top.
+facing the J13 / J15 headers so a 2x3 IDC plug clears it, and the lug tabs never sweep over them or the posts.
+Hardware: only Mill-Max pogo pins, unsoldered: their spring keeps them on the pads. 4 are enough to upload: J1 RTS, J2 TXD, J3 RXD,
+J6 GND. Flange D1.83, guide hole D2.0: a hole printed true lets a pin drop in from above, a tight one takes it from below.
+Assembly: programmer board onto the tray's pegs -> base down onto the pegs -> 2 keys in -> pins into the base from above.
 
-    python watch_programmer_jig.py  ->  jig_tray_V1, jig_base_V4, jig_lid_V3 (print/*.stl, cad/*.step),
-                                        print/jig_plate_V5.3mf (all three on one bed, grey), renders/preview.png
+    python watch_programmer_jig.py  ->  jig_tray_V2, jig_base_V5, jig_key_V1, jig_lid_V3 (print/*.stl, cad/*.step), renders/preview.png
 """
 from math import atan2, cos, degrees, hypot, radians, sin
 from pathlib import Path
@@ -79,7 +84,6 @@ USB_C = (158.8599, 107.696)                        # J14 (positions.csv); recept
 PTH_PINS = [p for pads in HEADERS.values() for p in pads]                                       # 1.0 drills
 USB_SLOTS = [((156.689, 103.376), (157.639, 103.376)), ((156.689, 112.016), (157.639, 112.016)),
              ((160.994, 103.376), (161.694, 103.376)), ((160.994, 112.016), (161.694, 112.016))]  # shell legs
-SCREW_HOLES, PEG_HOLES = (0, 2), (1, 3)            # indices into MOUNT_HOLES: screws H1/H3, pegs H2/H4
 
 # --- watch PCB ---
 PCB_R = 17.6                                       # D 35.2 (gerber job file)
@@ -110,17 +114,23 @@ GUIDE_TOP = 4.8                                    # guide islands top; 1.8 mm b
 ISLAND_WALL = 1.6                                  # plastic around each guide hole
 CHAMFER = 0.4                                      # bed-side edge chamfer
 
-# --- screws (H1/H3, from the top) and pegs (H2/H4) ---
-SCREW_LEN = 10.0                                   # M3 x 10 socket cap, DIN 912
-SCREW_HEAD_D, SCREW_HEAD_H = 5.5, 3.0
-CLEAR_D = 3.4                                      # M3 clearance
-CBORE_D = 6.2                                      # head counterbore
-SEAT_Z = 3.2                                       # head seat in the base; head top 6.2 < dial back 6.6
-EAR_R = 4.4                                        # boss around each counterbore (closes the outer wall)
+# --- pegs (H1-H4) ---
 PEG_D = 3.0                                        # programmer NPTH is 3.2
-PEG_TOP = 3.0                                      # peg reaches 3 mm into the base
+PEG_TOPS = (3.0, 3.0, 3.0, 2.4)                    # H1..H4, reach into the base; H4 is under the switch's button
 SOCKET_D = 3.3
-NUT_AF, NUT_H = 5.75, 2.4                          # M3 nut 5.5 AF: snug press fit so it stays in the pocket
+SOCKET_DEEP = 0.4                                  # socket above the peg top
+
+# --- keys: base tab between two tray posts, wedge over it (12 o'clock; the 6 o'clock set is the same turned 180 deg) ---
+TAB_W, TAB_T, TAB_R = 8.0, 3.4, 30.2               # base tab: width, thickness, reach from the centre
+TAB_EDGE = 0.4                                     # chamfer on its top edges; the key lands on one of them
+POST_X, POST_Y = (4.4, 7.9), (25.4, 32.0)          # each post; r >= 25.8, outside the lid's tabs (r 25.1)
+POST_TOP = 8.8
+WIN_Y, WIN_Z = (27.0, 30.4), (2.2, 6.4)            # window through both posts
+WALL_DROP = 0.4                                    # tray under the tab stays this far below the board's top, so the tab presses on the board
+KEY_Y = (27.2, 30.2)                               # 3.0 thick
+KEY_SLOPE = 0.1
+KEY_TIP_X, KEY_GRIP_X = 12.0, (-19.0, -12.4)       # tip end, grip (stops 4.5 before the post)
+KEY_GRIP_Z = (1.0, 8.4)
 
 # --- tray (holds the programmer board) ---
 TRAY_CLR = 0.3                                     # board -> pocket wall, per side
@@ -130,9 +140,8 @@ TRAY_FLOOR = 2.0
 TRAY_Z0 = -BOARD_T - TRAY_GAP - TRAY_FLOOR         # -7.2 tray bottom
 LEDGE_W = 1.0                                      # perimeter ledge under the board edge
 PTH_RELIEF_D = 3.0                                 # ledge/posts relieved around every through-hole joint
-BOSS_D = 9.6                                       # under H1-H4 (holds the nut pocket)
+BOSS_D = 9.6                                       # under H1-H4
 POST_D = 5.0                                       # support posts under the two pogo groups
-NUT_CEIL = -4.0                                    # nut pocket ceiling (2.4 mm of plastic up to the board)
 USB_CUT_W, USB_CUT_Z = 14.0, -3.5                  # right-wall cut-out for the USB-C plug overmould
 
 # --- side switch under the dial: C&K PTS647 on edge; its button in the slot = rotation key; base V4 ---
@@ -146,8 +155,7 @@ SW_TIP_R = PCB_R + 3.0                             # 20.6
 BODY_X, BODY_W = (13.8, 17.5), 5.3                 # body pocket
 SLOT_W = 2.8                                       # button slot: 0.29 per side, holds the dial within 0.8 deg
 SLOT_END_R = 21.6                                  # 1.65 of wall left outside it
-SLOT_Z = 2.6                                       # slot floor: the H4 peg socket below it stays whole. The peg top
-                                                   # (3.0) shows 0.4 above the floor, 0.16 under the button
+SLOT_Z = 2.6                                       # slot floor; the H4 peg ends 0.2 below it
 # --- V2 button notch: only the lid still uses these for its cut-out (as on lid V2) ---
 BTN_W = 6.0                                        # width along the PCB edge
 BTN_PROUD = 1.5                                    # sticks out past the PCB edge
@@ -190,11 +198,8 @@ BTN_CUT_R = BTN_R_OUT + 0.5                        # lid cut-out clears the butt
 ENGRAVE = 0.6
 
 PRINT, CAD = HERE / "print", HERE / "cad"
-OUT_BASE, OUT_LID, OUT_TRAY = PRINT / "jig_base_V4", PRINT / "jig_lid_V3", PRINT / "jig_tray_V1"  # .step in CAD
+OUT_BASE, OUT_LID, OUT_TRAY, OUT_KEY = PRINT / "jig_base_V5", PRINT / "jig_lid_V3", PRINT / "jig_tray_V2", PRINT / "jig_key_V1"  # .step in CAD
 OUT_PNG = HERE / "renders" / "preview.png"
-OUT_PLATE = PRINT / "jig_plate_V5.3mf"               # all 3 parts on one bed, Bambu Studio project, one colour
-PLATE_COLOUR = "#8E9094"                            # grey PLA
-PLATE_GAP = 8.0
 
 
 # ---------- helpers ----------
@@ -217,6 +222,16 @@ def sector(r0, r1, a0, a1, z0, z1):
     ang = np.radians(np.linspace(a0, a1, n))
     pts = [(r1 * cos(a), r1 * sin(a)) for a in ang] + [(r0 * cos(a), r0 * sin(a)) for a in ang[::-1]]
     return prism(pts, z0, z1)
+
+
+def prism_xz(pts, y0, y1):
+    """Outline in x, z pushed along y."""
+    return Rot(90, 0, 0) * prism(pts, -y1, -y0)
+
+
+def both(part):
+    """At 12 and at 6 o'clock."""
+    return [part, Rot(0, 0, 180) * part]
 
 
 def disc(x, y, d, z0, z1, n=48):
@@ -254,8 +269,7 @@ pins_serial = [to_jig(p) for p in PADS_SERIAL]
 pins_isp = [to_jig(p) for p in PADS_ISP]
 pins = pins_serial + pins_isp
 holes = [to_jig(p) for p in MOUNT_HOLES]
-screws = [holes[i] for i in SCREW_HOLES]
-pegs = [holes[i] for i in PEG_HOLES]
+pegs = holes
 LUG_W = ang_w(LUG_ARC, BASE_R)                     # lug angular width
 SLOT_HW = LUG_W / 2 + ang_w(SLOT_CLR, BASE_R)
 BTN_HW = ang_w(BTN_W / 2 + BTN_CLR, PCB_R)
@@ -293,10 +307,10 @@ def base_part():
                        (BASE_R, Z_TOP - 0.6), (BASE_R - 0.6, Z_TOP), (UPPER_R + 0.4, Z_TOP),
                        (UPPER_R, Z_TOP - 0.4), (UPPER_R, BAND_TOP), (BORE_R + 0.2, BAND_TOP),
                        (BORE_R, BAND_TOP - 0.2), (BORE_R, CHAMFER)])
-    # ears around the screw counterbores (overhang the board edge onto the tray wall), kept out of the bore
-    void = revolve_rz([(0, -1), (BORE_R, -1), (BORE_R, BAND_TOP), (UPPER_R, BAND_TOP), (UPPER_R, Z_TOP + 1),
-                       (0, Z_TOP + 1)])
-    body = body + (Compound([disc(x, y, 2 * EAR_R, 0, Z_TOP, SEG) for x, y in screws]) - void)
+    # tabs for the keys: from the ring out between the tray's posts
+    w, c = TAB_W / 2, TAB_EDGE
+    tab = prism_xz([(-w, 0), (w, 0), (w, TAB_T - c), (w - c, TAB_T), (-w + c, TAB_T), (-w, TAB_T - c)], BASE_R - 2.5, TAB_R)
+    body = body + Compound(both(tab))
     # guide islands, each merged into the wall
     r_isl = GUIDE_D / 2 + ISLAND_WALL
     row = [(x, y, r_isl) for x, y in pins_serial] + [(-BORE_R - 0.5, y, r_isl) for _, y in pins_serial[::5]]
@@ -308,10 +322,8 @@ def base_part():
     cuts = []
     for x, y in pins:
         cuts += [disc(x, y, GUIDE_D, -1, GUIDE_TOP + 1, 64), disc(x, y, POCKET_D, -1, POCKET_H, 64)]
-    for x, y in screws:                             # M3 clearance + head counterbore from the top
-        cuts += [disc(x, y, CLEAR_D, -1, Z_TOP + 1, 48), disc(x, y, CBORE_D, SEAT_Z, Z_TOP + 1, 64)]
-    for x, y in pegs:                               # sockets for the tray pegs
-        cuts.append(disc(x, y, SOCKET_D, -1, PEG_TOP + 0.4, 48))
+    for (x, y), top in zip(pegs, PEG_TOPS):         # sockets for the tray pegs
+        cuts.append(disc(x, y, SOCKET_D, -1, top + SOCKET_DEEP, 48))
     # side switch (PTS647 under the dial): body pocket, and the button slot through the wall = rotation key at 0 deg
     cuts += switch_cuts()
     # bayonet: entry slot + ramped groove (1 deg steps; prints in 0.2 mm layers anyway)
@@ -371,14 +383,22 @@ def cs_pts(cs):
     return [tuple(p) for p in cs.to_polygons()[0]]
 
 
-def hexagon(x, y, af, z0, z1):
-    r = af / 2 / cos(radians(30))                   # corners along x, flats face +-y (toward the wall)
-    return prism([(x + r * cos(radians(60 * k)), y + r * sin(radians(60 * k))) for k in range(6)], z0, z1)
+def key_bottom(x):
+    """Underside of the key at x: on the tab's top edge at the grip side, 1:10."""
+    return TAB_T - KEY_SLOPE * (-(TAB_W / 2 - TAB_EDGE) - x)
+
+
+def key_part():
+    """The 12 o'clock key, pushed in to its nominal place."""
+    (g0, g1), (z0, z1), top, c = KEY_GRIP_X, KEY_GRIP_Z, WIN_Z[1], 1.0
+    return prism_xz([(g0 + c, z0), (g1, z0), (g1, key_bottom(g1)), (KEY_TIP_X - 0.6, key_bottom(KEY_TIP_X)), (KEY_TIP_X, key_bottom(KEY_TIP_X) + 0.4),
+                     (KEY_TIP_X, top - 0.4), (KEY_TIP_X - 0.6, top), (g1, top), (g1, z1), (g0 + c, z1), (g0, z1 - c), (g0, z0 + c)], *KEY_Y)
 
 
 def tray_part():
     z_floor, z_board = TRAY_Z0 + TRAY_FLOOR, -BOARD_T
-    outer = prism(cs_pts(board_cs(TRAY_CLR + TRAY_WALL)), TRAY_Z0, 0)
+    foot = CrossSection.square((2 * POST_X[1], POST_Y[1] - 20)).translate((-POST_X[1], 20))      # under the posts, 12 and 6 o'clock
+    outer = prism(cs_pts(board_cs(TRAY_CLR + TRAY_WALL) + foot + foot.rotate(180)), TRAY_Z0, 0)
     outer = chamfer(outer.edges().group_by(Axis.Z)[0], CHAMFER)
     pocket = board_cs(TRAY_CLR)
     body = outer - prism(cs_pts(pocket), z_floor, 1)
@@ -396,13 +416,16 @@ def tray_part():
         relief += [disc(*to_jig(a), PTH_RELIEF_D + 0.6, z_floor + 0.01, z_board + 1, 32),
                    disc(*to_jig(b), PTH_RELIEF_D + 0.6, z_floor + 0.01, z_board + 1, 32)]
     body = body + (supports - Compound(relief))
-    # pegs through H2/H4 into the base sockets (0.3 mm tip chamfer)
-    for x, y in pegs:
+    # pegs through H1-H4 into the base sockets (0.3 mm tip chamfer)
+    for (x, y), top in zip(pegs, PEG_TOPS):
         body = body + Pos(x, y, 0) * revolve_rz([(0, z_board - 0.01), (PEG_D / 2, z_board - 0.01),
-                                                 (PEG_D / 2, PEG_TOP - 0.3), (PEG_D / 2 - 0.3, PEG_TOP), (0, PEG_TOP)])
-    cuts = []
-    for x, y in screws:                              # screw clearance + hex nut pocket from below
-        cuts += [disc(x, y, CLEAR_D, TRAY_Z0 - 1, 1, 48), hexagon(x, y, NUT_AF, TRAY_Z0 - 1, NUT_CEIL)]
+                                                 (PEG_D / 2, top - 0.3), (PEG_D / 2 - 0.3, top), (0, top)])
+    # posts for the keys
+    (x0, x1), (y0, y1) = POST_X, POST_Y
+    rect = lambda a, b, c, d: [(a, c), (b, c), (b, d), (a, d)]                                                        # noqa: E731
+    post = prism(rect(x0, x1, y0, y1), -1, POST_TOP) + prism(rect(-x1, -x0, y0, y1), -1, POST_TOP)
+    body = body + Compound(both(post))
+    cuts = both(prism(rect(-x1 - 1, x1 + 1, *WIN_Y), *WIN_Z)) + both(prism(rect(-x0, x0, BASE_R - 1, y1 + 1), -WALL_DROP, POST_TOP + 1))
     ux, uy = to_jig(USB_C)                           # USB-C plug overmould
     cuts.append(prism([(ux, uy - USB_CUT_W / 2), (ux + 20, uy - USB_CUT_W / 2), (ux + 20, uy + USB_CUT_W / 2),
                        (ux, uy + USB_CUT_W / 2)], USB_CUT_Z, 1))
@@ -439,14 +462,16 @@ def checks():
     for x, y in pegs:
         r = hypot(x, y)
         assert min(r - SOCKET_D / 2 - BORE_R, BASE_R - r - SOCKET_D / 2) >= 0.9, "peg socket wall < 0.9"
-    for x, y in screws:
-        r = hypot(x, y)
-        assert r + EAR_R - (r + CBORE_D / 2) >= 1.2, "ear wall around the counterbore < 1.2"
-        assert r - SCREW_HEAD_D / 2 > PCB_R + 0.1 or SEAT_Z + SCREW_HEAD_H < PCB_BOT - 0.2, "screw head hits dial"
-    tip = SEAT_Z - SCREW_LEN
-    assert tip <= NUT_CEIL - NUT_H - 0.2, f"screw tip {tip} does not pass the nut"
-    assert tip >= TRAY_Z0 + 0.2, f"screw tip {tip} sticks out of the tray bottom"
-    assert NUT_CEIL - NUT_H - TRAY_Z0 >= 0.3 and -BOARD_T - NUT_CEIL >= 2.0, "nut pocket placement"
+    assert TAB_R - KEY_Y[1] >= -1e-9 and WIN_Y[0] - POST_Y[0] >= 1.6 - 1e-9 and POST_Y[1] - WIN_Y[1] >= 1.6 - 1e-9 and POST_TOP - WIN_Z[1] >= 2
+    assert hypot(POST_X[0], POST_Y[0]) >= LID_R + 0.4, "posts in the way of the lid's tabs"
+    reach = 4.0                                     # the key may stop this much earlier or later
+    assert key_bottom(-POST_X[1] - reach) >= WIN_Z[0] + 0.2 and KEY_GRIP_X[1] + reach <= -POST_X[1] and KEY_TIP_X - reach >= POST_X[1]
+    box = np.array([[KEY_GRIP_X[0] - 1, POST_Y[0] - 0.5], [KEY_TIP_X + reach, POST_Y[1]]])
+    for k in KEEPOUTS.values():                     # plugs on J13 / J15 vs posts and keys
+        for q in (k, -k):
+            assert not ((q >= box[0]) & (q <= box[1])).all(1).any(), "a key or post hits a header plug"
+    print(f"keys: tab {TAB_W} x {TAB_T}, {WIN_Z[1] - TAB_T:.1f} of key over its edge, {KEY_SLOPE * reach:.1f} mm of height either way for {reach:.0f} mm of travel; "
+          f"pull {len(pins) * 0.09 * 9.81:.0f} N with all pins, {4 * 0.09 * 9.81:.0f} N with four")
     assert max(pin_r) + GUIDE_D / 2 + 1.0 < BORE_R, "guide hole too close to the bore"
     web = min(hypot(a[0] - b[0], a[1] - b[1]) for i, a in enumerate(pins) for b in pins[i + 1:]) - GUIDE_D
     assert web >= 0.6, f"web between guide holes {web:.2f} < 0.6"
@@ -458,8 +483,8 @@ def checks():
     assert min(SW_BACK - BODY_X[0], BODY_X[1] - SW_BACK - SW_DEPTH, (BODY_W - SW_W) / 2) >= 0.19, "switch body vs its pocket"
     assert (SLOT_W - SW_STEM_D) / 2 >= 0.2 and SLOT_END_R - SW_TIP_R >= 0.3, "button vs its slot"
     stem_bot = PCB_BOT - SW_STEM_Z - SW_STEM_D / 2
-    assert stem_bot - PEG_TOP >= 0.15, f"button {stem_bot:.2f} rests on the H4 peg ({PEG_TOP})"
-    assert stem_bot - SLOT_Z >= 0.5 and SLOT_Z >= 2.0, "button slot floor"
+    assert stem_bot - DETENT - 0.08 - PEG_TOPS[3] >= 0.3, "the button touches the H4 peg at the click"
+    assert stem_bot - DETENT - 0.08 - SLOT_Z >= 0.15 and SLOT_Z >= 2.0, "button slot floor"
     assert BASE_R - SLOT_END_R >= 1.5, "wall outside the button slot < 1.5"
     assert PCB_BOT - SW_H >= 0.4, "switch body touches the programmer"
     a_slot = degrees(atan2(SW_Y - SLOT_W / 2, SLOT_END_R)) % 360        # slot corner nearest the groove
@@ -469,7 +494,7 @@ def checks():
     assert neck >= 0.5, f"neck between the button slot and the lid entry slot {neck:.2f} < 0.5"
     print(f"guide holes D{GUIDE_D} (web {web:.2f}), flange pockets D{POCKET_D} x {POCKET_H}; "
           f"switch body bottom z {PCB_BOT - SW_H:.2f}, button tip r {SW_TIP_R:.2f}, slot to r {SLOT_END_R:.2f} "
-          f"from z {SLOT_Z}, button bottom z {stem_bot:.2f} over the H4 peg top {PEG_TOP}; neck to the lid entry slot "
+          f"from z {SLOT_Z}, button bottom z {stem_bot:.2f} over the H4 peg top {PEG_TOPS[3]}; neck to the lid entry slot "
           f"{neck:.2f} (slot edge {a_slot:.1f} deg, entry slot edge {a_groove:.1f} deg)")
     # angular keep-outs for the lid tabs (r 22.2-25.1, z >= 7.5) and the base grooves (r 22.25-24.25)
     def ang_span(pts, r_lo):
@@ -478,13 +503,11 @@ def checks():
         return a
     circ = lambda x, y, r: np.array([(x + rr * cos(t), y + rr * sin(t)) for rr in np.linspace(0, r, 8)
                                      for t in np.linspace(0, 2 * np.pi, 90)])
-    ears = np.vstack([circ(x, y, EAR_R) for x, y in screws])
     for c in LUG_ANGLES:
-        t_lo, t_hi = c - TAB_HW - 1.5, c + LOCK_ANGLE + TAB_HW + 1.5
         g_lo, g_hi = c - SLOT_HW - 1.0, c + LOCK_ANGLE + SLOT_HW + 1.0
         inside = lambda a, lo, hi: (((a - lo) % 360) <= hi - lo).any()
-        assert not inside(ang_span(ears, LID_PLATE_R - 0.5), t_lo, t_hi), f"lug tab {c} sweeps over an ear"
-        assert not inside(ang_span(ears, GROOVE_R), g_lo, g_hi), f"groove {c} cuts an ear"
+        sock = np.vstack([circ(x, y, SOCKET_D / 2) for x, y in pegs[:1] + pegs[2:3]])
+        assert not inside(ang_span(sock, GROOVE_R), g_lo, g_hi), f"groove {c} over a socket"
     assert LUG_TOP_LOCK - LUG_H - DETENT > GROOVE_FLOOR, "lug hits groove floor at the detent"
     assert COMPRESS + DETENT < PIN_STROKE, "pins bottom out at the detent"
     assert LID_GAP - DETENT >= 0.2, "lid plate hits the base top at the detent"
@@ -504,8 +527,7 @@ def checks():
     print("flats", {k: (round(degrees(a), 1), round(d, 2)) for k, (a, d) in FLATS.items()})
     print(f"stack: dial back {PCB_BOT:.2f}, top {PCB_TOP:.2f}; pins {COMPRESS:.2f} mm locked, "
           f"{COMPRESS + DETENT:.2f} at detent, {COMPRESS - LOCK_DROP:+.2f} at entry (stroke {PIN_STROKE})")
-    print(f"lug {LUG_W:.1f} deg, twist {LOCK_ANGLE} deg; pin radii {min(pin_r):.2f}..{max(pin_r):.2f}; "
-          f"M3x{SCREW_LEN:.0f} tip z {tip:.1f} (nut {NUT_CEIL - NUT_H:.1f}..{NUT_CEIL}, tray bottom {TRAY_Z0:.1f})")
+    print(f"lug {LUG_W:.1f} deg, twist {LOCK_ANGLE} deg; pin radii {min(pin_r):.2f}..{max(pin_r):.2f}")
 
 
 def lid_sweep(lid_m, base_m, name):
@@ -520,6 +542,19 @@ def lid_sweep(lid_m, base_m, name):
     assert worst < 0.2 and lift > 0.5, f"lid vs {name}"
 
 
+def key_checks(tray_m, base_m, key_m):
+    keys = key_m + key_m.rotate([0, 0, 180])
+    vol = lambda a, b: (a ^ b).volume()                                                                              # noqa: E731
+    drop = max(vol(base_m.translate([0, 0, dz]), tray_m) for dz in np.arange(0, 12.1, 0.5))
+    assert drop < 0.01, f"base does not drop straight in: {drop:.2f}"
+    seat = vol(keys, tray_m + base_m)
+    slide = max(vol(key_m.translate([-dx, 0, 0]), tray_m + base_m) for dx in np.arange(0, 36, 1.5))
+    tight, lift = vol(key_m.translate([2, 0, 0]), base_m), vol(base_m.translate([0, 0, 0.1]), keys)
+    print(f"keys: base drops in with {drop:.3f} mm3 overlap; key in place {seat:.3f}, sliding in {slide:.3f}; 2 mm further it bites {tight:.2f} mm3 "
+          f"into the tab; base lifted 0.1 hits the keys with {lift:.2f} mm3")
+    assert seat < 0.05 and slide < 0.05 and tight > 0.1 and lift > 0.1
+
+
 def load_stl(path):
     d = np.fromfile(path, dtype=np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")]), offset=84)["v"].reshape(-1, 3)
     v, i = np.unique(np.round(d, 5), axis=0, return_inverse=True)
@@ -530,7 +565,7 @@ def load_stl(path):
     return m
 
 
-def preview(base_m, lid_m, tray_m):
+def preview(base_m, lid_m, tray_m, key_m):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -576,61 +611,48 @@ def preview(base_m, lid_m, tray_m):
     ax.add_patch(Circle((0, 0), PCB_R, fill=False, ec="g", ls="--"))
     ax.add_patch(Circle((0, 0), 16.65, fill=False, ec="m", ls=":"))
     ax.set_aspect("equal"); ax.grid(alpha=0.3)
-    ax.set_title("base z3 (k) z9.6 (orange), lid lip (blue), tray z-2 (green); pads gold, H1-H4 red")
+    for q in (key_m, key_m.rotate([0, 0, 180])):
+        polys(ax, q.slice(5.0), color="tab:red", lw=0.8)
+    polys(ax, tray_m.slice(5.0), color="tab:green", lw=1.0)
+    ax.set_title("base z3 (k) z9.6 (orange), lid lip (blue), tray z-2, posts (green), keys (red); pads gold")
     # vertical sections through the serial row (x = pin x) and through 0 deg (button)
     x_row = pins_serial[0][0]
-    sections = [("section y=0 (row/H2 peg left, H4 peg right)", lambda m: m.rotate([-90, 0, 0]), False),
+    ky = sum(KEY_Y) / 2
+    sections = [(f"section y={ky:.1f} through the 12 o'clock key", lambda m: m.translate([0, -ky, 0]).rotate([-90, 0, 0]), False),
                 (f"section x={x_row:.2f} through the serial row", lambda m: m.translate([-x_row, 0, 0]).rotate([0, 90, 0]), True)]
     for k, (title, xf, swap) in enumerate(sections):
         ax = fig.add_subplot(2, 3, 5 + k)
-        for man, col in ((base_m, "k"), (lid_m, "tab:blue"), (tray_m, "tab:green")):
+        for man, col in ((base_m, "k"), (lid_m, "tab:blue"), (tray_m, "tab:green"), (key_m, "tab:red")):
             for p in xf(man).slice(0.0).to_polygons():
                 p = np.vstack([p, p[:1]])
                 ax.plot(*((p[:, 1], p[:, 0]) if swap else (p[:, 0], p[:, 1])), color=col, lw=1)
         if swap:
             for _, y in pins_serial:
                 ax.plot([y, y], [0, PCB_BOT], color="gold", lw=3)
-        ax.axhspan(PCB_BOT, PCB_TOP, color="g", alpha=0.25)
-        ax.axhline(PIN_HEIGHT, color="gold", ls="--", lw=0.8)
+            ax.axhspan(PCB_BOT, PCB_TOP, color="g", alpha=0.25)
+        ax.axhline(0, color="0.6", ls="--", lw=0.8)
         ax.set_aspect("equal"); ax.grid(alpha=0.3); ax.set_title(title + "  (dial green)")
     plt.tight_layout()
     plt.savefig(OUT_PNG, dpi=80)
 
 
-def write_plate(parts):
-    """All print-oriented parts side by side on one plate -> Bambu Studio project 3MF (single filament)."""
-    import sys
-    sys.path[:0] = [str(Path.home() / ".claude/skills/3d-print")]
-    import bambu3mf                                  # Bambu project writer of the 3d-print skill (Agents/3Dprints/_shared)
-    placed, x = [], 0.0
-    for name, part in parts:
-        m = to_manifold(part)
-        lo, hi = np.array(m.bounding_box()[:3]), np.array(m.bounding_box()[3:])
-        placed.append((name, m.translate([x - lo[0], -(lo[1] + hi[1]) / 2, -lo[2]]), 1))
-        x += hi[0] - lo[0] + PLATE_GAP
-    bambu3mf.write(OUT_PLATE, "watch_programmer_jig", placed, [PLATE_COLOUR])
-    print(f"plate: {x - PLATE_GAP:.1f} mm wide, {len(parts)} parts -> {OUT_PLATE.name}")
-
-
 if __name__ == "__main__":
     checks()
-    base = base_part()
-    lid = lid_part()
-    tray = tray_part()
-    base_m, lid_m, tray_m = to_manifold(base), to_manifold(lid), to_manifold(tray)
-    report("tray", tray, tray_m)
-    report("base", base, base_m)
-    report("lid", lid, lid_m)
-    lid_sweep(lid_m, base_m, "base V4")
-    lid_sweep(lid_m, load_stl(HERE / "archive/V3/jig_base_V3.stl"), "base V3 (printed)")
-    # print orientation: tray floor down, base as modelled, lid flipped top face down
-    lid_print = Pos(0, 0, PLATE_Z1) * (Rot(180, 0, 0) * lid)
-    tray_print = Pos(0, 0, -TRAY_Z0) * tray
-    for part, out in ((tray_print, OUT_TRAY), (base, OUT_BASE), (lid_print, OUT_LID)):
-        export_stl(part, str(out.with_suffix(".stl")), tolerance=0.01, angular_tolerance=0.1)
-        export_step(part, str(CAD / out.with_suffix(".step").name))
-    bb = lid_print.bounding_box()
-    print(f"lid print z {bb.min.Z:.3f}..{bb.max.Z:.3f}")
-    write_plate([("jig_tray", tray_print), ("jig_base", base), ("jig_lid", lid_print)])
-    preview(base_m, lid_m, tray_m)
-    print("wrote", OUT_TRAY.name, OUT_BASE.name, OUT_LID.name, OUT_PNG.name)
+    parts = {"tray": tray_part(), "base": base_part(), "lid": lid_part(), "key": key_part()}
+    m = {k: to_manifold(p) for k, p in parts.items()}
+    for k, p in parts.items():
+        report(k, p, m[k])
+        assert valid(p) and len(m[k].decompose()) == 1, k
+    key_checks(m["tray"], m["base"], m["key"])
+    lid_sweep(m["lid"], m["base"] + m["tray"], "base V5 and its posts")
+    lid_sweep(m["lid"], load_stl(HERE / "archive/V3/jig_base_V3.stl"), "base V3 (printed)")
+    # print orientation: tray floor down, base as modelled, key on its side, lid flipped top face down
+    out = {OUT_TRAY: Pos(0, 0, -TRAY_Z0) * parts["tray"], OUT_BASE: parts["base"],
+           OUT_KEY: Pos(0, 0, KEY_Y[1]) * (Rot(-90, 0, 0) * parts["key"]), OUT_LID: Pos(0, 0, PLATE_Z1) * (Rot(180, 0, 0) * parts["lid"])}
+    for path, part in out.items():
+        lo = part.bounding_box().min.Z
+        assert abs(lo) < 1e-3, (path.name, lo)
+        export_stl(part, str(path.with_suffix(".stl")), tolerance=0.01, angular_tolerance=0.1)
+        export_step(part, str(CAD / path.with_suffix(".step").name))
+    preview(m["base"], m["lid"], m["tray"], m["key"])
+    print("wrote", ", ".join(p.name for p in out), OUT_PNG.name)

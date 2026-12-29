@@ -2,7 +2,7 @@
 
 A PLA watch to wear until the aluminum one: black case, light gray bezel and crown, 38 x 1.0 mm crystal. It is 42 mm wide and **10.1 mm thick** at the centre (V5 11.4, V3 13.3). Three parts, no carrier, no springs, no screws. The design started as a redesign of Sverd Industries' MK II case (`wrist_watch/instructibles_archive/`).
 
-**Not printed yet** (2026-12-28). It is the first of our parts on a PETG support.
+**The case is printed and came out perfect** (user, 2026-12-29), our first part on a PETG support. The bezel and the crowns are not printed yet.
 
 ![Full assembly](renders/assembly_full_V6.png)
 
@@ -45,11 +45,11 @@ STEP files are in `cad/`: the bezel's is without the thread, and the case and cr
 
 | Job | Main nozzle (AMS) | Auxiliary nozzle (external spool) | Sliced |
 |---|---|---|---|
-| `watch_case_black_V6.3mf` | black PLA | PETG, black if possible | 8.0 g PLA + 2.9 g PETG, 80 min |
-| `watch_case_gray_V6.3mf` with the programming jig's `jig_lid_V3.stl` on the same bed | light gray PLA | not used | 3.5 g, 35 min |
+| `watch_case_black_V6.3mf` | black PLA | PETG, black if possible | 10.5 g PLA + 5.1 g PETG with the prime tower, 98 min |
+| `watch_case_gray_V6.3mf`, with the programming jig (tray V2, base V5, lid V3, two keys) on the same bed | light gray PLA | not used | 30 g, 211 min |
 
 - `interface_shells=1` and an infill pattern that allows 100 % (`zig-zag`) are needed. `prints.py` must be given the first one with `--set`.
-- No prime tower: each material has its own nozzle, and the X2D purges in the waste chute at every nozzle change. The tower cost 4.7 g and 18 min. If the first lines after a change come out thin, slice with `--set enable_prime_tower=1`.
+- **Keep the prime tower on.** Without it the case had stringing and layer separation (user, 2026-12-29): the nozzles change on nearly every layer.
 - The bed runs at 70 °C in the first job because of the PETG.
 - Only the four lug feet touch the bed in PLA. Everything else sits on the PETG at zero gap, on layer boundaries.
 

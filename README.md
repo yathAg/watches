@@ -13,7 +13,7 @@ wrist_watch/
                      and an emulator run), libraries/ (RTClib, Adafruit BusIO, LowPower). See SW/README.md
   programming_jig/
     HW/PCB/          programmer board (KiCad: CP2102N USB-serial + ISP, pogo pins), production/ for fab
-    HW/3Dprint/      3-piece jig that holds the watch PCB on the pogo pins: watch_programmer_jig.py, render.py,
+    HW/3Dprint/      screw-free jig that holds the watch PCB on the pogo pins: watch_programmer_jig.py, render.py,
                      print/, cad/, renders/, archive/V1..V4/
     SW/              flash.ps1 (compile, upload, set the time), sync_time.py (set the time from the PC),
                      and the soldering notes. No firmware runs on the programmer itself
@@ -24,8 +24,8 @@ table_clock/         table_clock.ino
 The `HW/3Dprint/` folders are the masters (moved here from the 3Dprints workspace on 2026-12-22). Lab print
 orders are still logged in `Agents/3Dprints/PRINT_LOG.md`, because the weekly filament budget is shared.
 
-State on 2026-12-28:
+State on 2026-12-29:
 - `binaryWatch` firmware is written and tested on the PC and in an emulator, **not yet on the watch**.
-- Case V6 is designed on the user's caliper measurements and **not printed yet** (`wrist_watch/watch/HW/3Dprint/README.md`).
-- Jig lid V3 is drawn for the real 0.96 mm board (lid V2 assumed 1.57) and goes on the same bed as the watch's gray parts: **not printed yet**.
-  Base V4 isn't printed either; the measured switch fits it.
+- Case V6 (black, on its PETG cradle) is printed and came out perfect. Its gray bezel and crowns are next.
+- The programming jig is redrawn without screws, for the real 0.96 mm board and the new switch (tray V2, base V5, lid V3, two keys). It goes on the
+  same bed as the bezel and crowns: **not printed yet**.

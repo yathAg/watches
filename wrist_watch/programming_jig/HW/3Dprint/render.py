@@ -1,16 +1,18 @@
-"""Presentation renders of the 3-piece watch programming jig (tray / base / twist-lock lid) on the programmer
+"""Presentation renders of the watch programming jig (tray / base / twist-lock lid / two wedge keys) on the programmer
 board, with the watch PCB (dial): unlocked (lid dropped in at the slots), locked (twisted clockwise),
-exploded, and a locked cutaway through both M3 screws (x = 0 plane).
+exploded, and a locked cutaway through both keys (x = 0 plane).
 
 Rasteriser: numpy z-buffer, 2x supersampled, flat shaded, outlines on B-rep face edges (same approach as
 ../watch_holder/render.py). Context models are simplified stand-ins placed from the KiCad / gerber data:
 programmer outline, USB-C, CP2102N, AMS1117, 0805s, J13/J15 headers; dial PCB with TQFP-32, SOIC-16,
-LED grid, the C&K PTS647 side switch under the dial (estimated position, as in the jig script) and a CR2032 underneath.
+LED grid, the C&K PTS647 side switch under the dial (measured, as in the jig script) and a CR2032 underneath.
 
     python render.py  ->  renders/render_unlocked / render_locked / render_exploded / render_cutaway .png and
-                          render_assembly_V5.png (assembled, cut through the switch axis)
+                          render_assembly_V6.png (assembled, cut through the switch axis)
+    python render.py N  ->  only picture N (0..4), to run them side by side
 """
 import csv
+import sys
 from math import cos, radians, sin
 
 import matplotlib
@@ -36,7 +38,7 @@ LED_C = (0.96, 0.95, 0.90)
 SMD_C = (0.62, 0.52, 0.38)
 CELL_C = (0.72, 0.73, 0.76)
 TRAY_C = (0.30, 0.31, 0.34)        # PLA (colour not chosen yet)
-SCREW_C = (0.16, 0.16, 0.18)       # black-oxide socket caps
+KEY_C = (0.86, 0.20, 0.18)         # shown red so they read
 
 MIN = (Align.CENTER, Align.CENTER, Align.MIN)
 
@@ -117,16 +119,10 @@ def dial(z_bot):
     return items
 
 
-def hardware():
-    """2x M3 x 10 socket caps seated in the base counterbores, 2x M3 nuts in the tray pockets."""
-    screws, nuts = [], []
-    top = J.SEAT_Z + J.SCREW_HEAD_H
-    for x, y in J.screws:
-        head = cyl(x, y, J.SEAT_Z, J.SCREW_HEAD_D, J.SCREW_HEAD_H) - J.hexagon(x, y, 2.5, top - 1.5, top + 1)
-        screws.append((head + cyl(x, y, J.SEAT_Z - J.SCREW_LEN, 3.0, J.SCREW_LEN), SCREW_C))
-        nut = J.hexagon(x, y, 5.5, J.NUT_CEIL - J.NUT_H, J.NUT_CEIL) - cyl(x, y, J.NUT_CEIL - J.NUT_H - 1, 3.0, J.NUT_H + 2)
-        nuts.append((nut, METAL_C))
-    return screws, nuts
+def keys(out=0.0):
+    """The two wedge keys, pulled out sideways by `out`."""
+    k = Pos(-out, 0, 0) * J.key_part()
+    return [(k, KEY_C), (Rot(0, 0, 180) * k, KEY_C)]
 
 
 def jig(lid_rot, lid_dz, lid_extra=0.0):
@@ -173,7 +169,13 @@ def box_blur(a, r):
     return (c[:, 2 * r + 1:] - c[:, :-2 * r - 1]) / (2 * r + 1)
 
 
+ONLY, COUNT = (int(sys.argv[1]) if len(sys.argv) > 1 else None), [0]
+
+
 def render(items, path, azim=-60, elev=32, title=None, sub=None, dist=3.4, frame=None):
+    COUNT[0] += 1
+    if ONLY is not None and COUNT[0] - 1 != ONLY:
+        return
     T, C, F = tessellate(items)
     pts = T.reshape(-1, 3) if frame is None else np.array(frame)
     centre = (pts.min(0) + pts.max(0)) / 2
@@ -280,13 +282,12 @@ def cut(items, x0, axis="x"):
 def main():
     board = programmer()
     tray = [(J.tray_part(), TRAY_C)]
-    screws, nuts = hardware()
     base, lid_locked = jig(0.0, 0.0)
     _, lid_open = jig(J.LOCK_ANGLE, J.LOCK_DROP)
     lock = f"{J.LOCK_ANGLE:.0f}°"
-    frame = [(-28, -28, -8), (41, 28, 16)]                          # tray outline: same for open / locked
+    frame = [(-28, -32, -8), (41, 32, 16)]                          # tray outline: same for open / locked
     view = dict(azim=-62, elev=34, dist=3.0, frame=frame)
-    stack = tray + nuts + board + base + screws
+    stack = tray + board + base + keys()
 
     render(stack + pogo_pins(J.COMPRESS - J.LOCK_DROP) + dial(J.PCB_BOT + J.LOCK_DROP) + lid_open,
            HERE / "renders" / "render_unlocked.png", **view,
@@ -298,23 +299,23 @@ def main():
            title=f"Locked: twisted {lock} clockwise, clicked into the end pocket",
            sub=f"lip holds the dial rim down: pogo pins compressed {J.COMPRESS} mm "
                f"({J.COMPRESS / J.PIN_STROKE:.0%} of stroke). LEDs stay visible.")
-    render(lifted(tray, -16) + lifted(nuts, -30) + board + pogo_pins(0.0) + lifted(base, 14) + lifted(screws, 38)
-           + lifted(dial(J.PCB_BOT + J.LOCK_DROP), 28) + lifted(lid_open, 48),
+    render(lifted(tray, -18) + board + pogo_pins(0.0) + lifted(base, 16) + lifted(keys(26), 16)
+           + lifted(dial(J.PCB_BOT + J.LOCK_DROP), 30) + lifted(lid_open, 50),
            HERE / "renders" / "render_exploded.png", azim=-62, elev=26, dist=3.0,
-           title="Exploded: 3 printed pieces",
-           sub="nuts into the tray | tray (2 pegs) holds the programmer | base on the pegs, 2x M3 x 10 from the top | "
-               "dial | twist-lock lid")
-    x_cut = J.screws[0][0]                                          # through both screw axes (H1 / H3)
+           title="Exploded: tray, base, lid and two keys",
+           sub="programmer on the tray's 4 pegs | base down between the posts | a key pushed in on each side | "
+               "watch board | twist-lock lid")
+    x_cut = J.pegs[0][0]                                            # through the H1 / H3 pegs and both keys
     render(cut(stack + pogo_pins(J.COMPRESS) + dial(J.PCB_BOT) + lid_locked, x_cut),
            HERE / "renders" / "render_cutaway.png", azim=0, elev=14, dist=3.2,
-           frame=[(x_cut - 6, -28, -8), (x_cut, 28, 15)],
-           title="Cutaway through the screws, locked",
-           sub="M3 x 10 from the top: base ear -> programmer -> nut in the tray | lip on the dial rim | "
+           frame=[(x_cut - 6, -32, -8), (x_cut, 32, 15)],
+           title="Cutaway through both keys, locked",
+           sub="key (red) in the post's window presses the base's tab onto the programmer board | lip on the dial rim | "
                "pegs and pogo pins behind")
     render(cut(stack + pogo_pins(J.COMPRESS) + dial(J.PCB_BOT) + lid_locked, J.SW_Y, "y"),
-           HERE / "renders" / "render_assembly_V5.png", azim=90, elev=12, dist=3.2,
+           HERE / "renders" / "render_assembly_V6.png", azim=90, elev=12, dist=3.2,
            frame=[(-28, J.SW_Y - 6, -8), (28, J.SW_Y, 15)],
-           title="Assembled, cut through the side switch (base V4, lid V3)",
+           title="Assembled, cut through the side switch (base V5, lid V3)",
            sub=f"dial LED side up on the pogo pins, lid locked | PTS647 button in the base slot at 3 o'clock (left), "
                f"over the H4 peg | pin guides D{J.GUIDE_D}")
 

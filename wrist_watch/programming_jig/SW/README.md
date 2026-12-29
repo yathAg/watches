@@ -41,15 +41,9 @@ In the Arduino IDE instead: board settings as in the sketch header, libraries fr
 - Pad order, checked against the silkscreen on the watch's back: J1 RTS to DTR (reset), J2 TXD to RX,
   J3 RXD to TX, J4 3V3 to VCC, J5 CTS to CTS, J6 GND to GND.
 
-## The printed jig and the new side switch
-Jig base V3 was cut for the old TS11 switch. With the C&K PTS647 now on the watch:
-- its button reaches about r 21.2 mm (estimate), and the slot in base V3 ends at r 19.05. **Cut the slot
-  about 2.5 mm further out** (knife or file; it is open at the top) or the board will not sit down. One of
-  the tray's two pegs is right under the button: cut down until its top shows, and leave the outer wall;
-- the pocket is 8.2 mm wide for a 4.5 mm switch, so it no longer fixes the rotation: turn the board until the
-  six serial pads sit over the pins before locking the lid.
-
-Base V4 (`../HW/3Dprint/`, not printed yet, switch dimensions estimated) has the longer slot.
+## The printed jig
+The set of 2026-12-29 (tray V2, base V5, lid V3, two keys; not printed yet) fits the C&K PTS647 switch and the 0.96 mm watch board, and needs no
+screws. Four pogo pins are enough: J1 RTS, J2 TXD, J3 RXD, J6 GND. See `../HW/3Dprint/README.md`.
 
 ## Upload
 1. Battery in the watch. Put it in the jig, LEDs up, and lock the lid (`../HW/3Dprint/README.md`, "Use").
