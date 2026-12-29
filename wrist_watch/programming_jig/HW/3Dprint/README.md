@@ -43,7 +43,7 @@ More pictures in `renders/`: `render_unlocked`, `render_locked`, `render_cutaway
 ![Assembled, cut through the side switch](renders/render_assembly_V6.png)
 
 ## Printing
-PLA, 3 to 4 walls, **no supports**; the files are already oriented. The first set goes on one bed with the watch's bezel and crowns, so it prints at their 0.08 mm layers. Alone, 0.2 mm is fine. Print the key twice.
+PLA, 3 to 4 walls, **no supports**; the files are already oriented. One print at 0.2 mm layers and 4 walls: 24 g, 64 min, the key twice. The watch's bezel and crowns need 0.08 mm, so they are a print of their own (user, 2026-12-29).
 
 - **Tray:** floor down, posts up. **Base:** programmer face down. **Key:** on its side. **Lid:** top face down.
 

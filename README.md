@@ -27,5 +27,5 @@ orders are still logged in `Agents/3Dprints/PRINT_LOG.md`, because the weekly fi
 State on 2026-12-29:
 - `binaryWatch` firmware is written and tested on the PC and in an emulator, **not yet on the watch**.
 - Case V6 (black, on its PETG cradle) is printed and came out perfect. Its gray bezel and crowns are next.
-- The programming jig is redrawn without screws, for the real 0.96 mm board and the new switch (tray V2, base V5, lid V3, two keys). It goes on the
-  same bed as the bezel and crowns: **not printed yet**.
+- The programming jig is redrawn without screws, for the real 0.96 mm board and the new switch (tray V2, base V5, lid V3, two keys). It prints on
+  its own at 0.2 mm layers; the bezel and crowns are a second print at 0.08 mm: **not printed yet**.

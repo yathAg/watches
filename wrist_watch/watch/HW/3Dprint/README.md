@@ -46,7 +46,7 @@ STEP files are in `cad/`: the bezel's is without the thread, and the case and cr
 | Job | Main nozzle (AMS) | Auxiliary nozzle (external spool) | Sliced |
 |---|---|---|---|
 | `watch_case_black_V6.3mf` | black PLA | PETG, black if possible | 10.5 g PLA + 5.1 g PETG with the prime tower, 98 min |
-| `watch_case_gray_V6.3mf`, with the programming jig (tray V2, base V5, lid V3, two keys) on the same bed | light gray PLA | not used | 30 g, 211 min |
+| `watch_case_gray_V6.3mf` (bezel, 4 crowns) | light gray PLA | not used | 1.4 g, 19 min |
 
 - `interface_shells=1` and an infill pattern that allows 100 % (`zig-zag`) are needed. `prints.py` must be given the first one with `--set`.
 - **Keep the prime tower on.** Without it the case had stringing and layer separation (user, 2026-12-29): the nozzles change on nearly every layer.
