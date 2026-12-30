@@ -31,13 +31,14 @@ plates, slicing, publishing to `S:\3Dprints`, and the print log all live there. 
 
 - Scripts import the helpers from the skill folder: `Path.home() / ".claude/skills/3d-print"`.
 - Layers: the watch case prints at 0.08 mm, the jig at 0.2 mm. PLA unless told otherwise.
-- **The watch case V6 is PLA only** (a watch to wear until the aluminum one, 2026-12-28), with a PETG cradle under its curved back. The metal
-  version starts again from `archive/V5/`; its README has the list of what must change.
+- **The watch case V6 is PLA only** (worn since 2026-12-30), with a PETG cradle under its curved back.
+- **The aluminum watch is V9** (`watch_metal.py`, user 2026-12-30): metal shell, bezel ring and crown cap; PLA core and thread ring inside. It takes V6's shape
+  and sizes from `watch_case.py`, so a change there changes V9 too. `archive/V5/` (metal thread) is no longer the start.
 - The MK II reference STLs are in `wrist_watch/instructibles_archive/`.
 - Each design's `README.md` describes the current version; update it when the design is revised. Commit after each design change, then publish:
   `prints.py publish wrist_watch/watch/HW/3Dprint` and `prints.py publish wrist_watch/programming_jig/HW/3Dprint`.
-- **Final watch case, bezel and crown cap: JLC3DP, SLM Aluminum 6061, matte anodized** (user, 2026-12-22), after the PLA
-  version is final. Changes to those parts are made in the metal version and must pass V5's metal checks (`--process slm`: walls, tolerance ladder).
+- **Final shell, bezel ring and crown cap: JLC3DP, SLM Aluminum 6061, matte anodized** (user, 2026-12-22); black shell, natural ring and cap, no Y
+  (2026-12-30). Changes to those parts must pass `watch_metal.py --metal` (walls) and `watch_metal.py` (fits, also with the metal off by its tolerance).
 
 ## Lessons for the board and the PLA watch
 - **The board is a later revision than the gerbers** (R2 has pads, texts differ) and 0.96 thick, not 1.57. For what sits under it, register a
@@ -46,6 +47,10 @@ plates, slicing, publishing to `S:\3Dprints`, and the print log all live there. 
   PCB 0.1 before the bezel's own stop.
 
 ## Lessons for the metal parts and the watch shape
+- **Metal outside, precision in PLA (V9):** SLM's ±0.3 mm doesn't have to be solved in metal. A thread between two PLA parts, printed to the measured metal, replaced
+  V5's three bezels, and it fits the 38 mm glass at Ø42, where a metal thread would have needed about Ø43.5.
+- **SLM needs supports** (metal, welded to the plate, removed by JLC3DP); only nylon powder carries a part. With the back down, surfaces steeper than 45° stay clean.
+- **Glue-free core:** a C ring with a bead in a groove; the PCB in its pocket blocks the C from closing.
 - **V5, one shape for PLA and SLM 6061 (2026-12-23, not printed):** JLC3DP's limits (walls 1.5, local 0.8, +-0.3 per
   diameter, openings up to -0.5, holes >= 1.5, detail >= 1.0) decide the shape, not only the clearances. A
   `PROCESS` switch that changes clearances alone would have shipped V4's 0.4 mm bezel neck and a thread whose

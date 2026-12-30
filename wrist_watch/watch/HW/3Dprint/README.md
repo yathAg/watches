@@ -1,8 +1,12 @@
-# Watch case MK III V6 (thin PLA watch)
+# Watch case MK III: V6 (thin PLA watch) and V9 (aluminum watch)
+
+Two watches share this folder. **V6** is the PLA watch, finished and worn since 2026-12-30 (`watch_case.py`). **V9** is the aluminum one: metal outside, PLA inside, not made yet (`watch_metal.py`, section "V9, the aluminum watch"). The board and all measured sizes are the same.
+
+## V6, the PLA watch
 
 A PLA watch to wear until the aluminum one: black case, light gray bezel and crown, 38 x 1.0 mm crystal. It is 42 mm wide and **10.1 mm thick** at the centre (V5 11.4, V3 13.3). Three parts, no carrier, no springs, no screws. The design started as a redesign of Sverd Industries' MK II case (`wrist_watch/instructibles_archive/`).
 
-**The case is printed and came out perfect** (user, 2026-12-29), our first part on a PETG support. The bezel is perfect too. **Crown V8 is not printed yet.** V6's sockets (2.10 to 2.25) didn't go on the 2.22 rod. Of V7's six (2.30 to 2.50) the 2.50 fitted best, but its cap almost touched the case, so the click was weak. V8 has that socket, a 0.5 mm longer sleeve and a red Y.
+**The watch is complete** (user, 2026-12-30), but the underside of its body turned out badly: support marks, and gaps as from low infill. Cause, as far as we can tell: the print was sliced again in Bambu Studio to get the prime tower, and the settings of the file were lost (15 % gyroid, no closed layer over the PETG). The shape needs no change; a solid body is in the next print. The bezel is perfect. V6's sockets (2.10 to 2.25) didn't go on the 2.22 rod. Of V7's six (2.30 to 2.50) the 2.50 fitted best, but its cap almost touched the case, so the click was weak. V8 has that socket, a 0.5 mm longer sleeve and a red Y.
 
 ![Full assembly](renders/assembly_full_V6.png)
 
@@ -81,10 +85,55 @@ To open: pull the crown off, unscrew the bezel, lift the PCB out with its 9 o'cl
 
 `renders/render_V6.png` has the sections and the ledge map, `render_parts_V6.png` every part as printed.
 
-## Aluminum version
-V6 is PLA only: its walls are too thin for SLM. The metal version starts again from `archive/V5/` (`watch_case_V5.py`, `README_V5.md` with the JLC3DP limits and order steps) and needs:
-- the measured values above;
-- the 38 mm crystal. V5 was drawn for 36, and it is not checked that metal walls fit around 38 at Ø42;
-- something that insulates the PCB from the metal. V5's carrier did that, but its leaf springs are out: they were useless and broke (user, 2026-12-28).
+# V9, the aluminum watch
 
-Older versions are in `archive/V1/` to `archive/V5/`.
+![V9 assembly](renders/assembly_full_V9.png)
+
+42 mm wide, **10.4 mm thick** (V6 10.1), same glass (38 x 1.0), curved back, lugs and straps. **Not made yet, in PLA or metal.**
+
+V6 can't be made in metal: JLC3DP wants walls over 1.5 mm and works to ±0.3 mm, V6 has walls from 0.56 to 1.2 and fits of 0.1 to 0.25. So the metal parts carry only loose fits, and everything precise is PLA.
+
+| Part | Made of | File | What it does |
+|---|---|---|---|
+| Shell | aluminum, black | `print/jlc/shell_metal_V9` | V6's outside, a plain cup inside. A groove for the core, a boss around the crown hole, a key rib at 9 o'clock. |
+| Core | PLA, black | `print/core_V9` | V6's PCB ledge and the thread, a C-shaped ring. Snaps into the groove, no glue. The PCB then keeps the C from closing, so it can't come out. |
+| Bezel ring | aluminum, natural | `print/jlc/bezel_ring_metal_V9` | Holds the glass. |
+| Thread ring | PLA, black | `print/thread_ring_V9` | V6's thread and the lip that clamps the PCB. Glued into the bezel ring together with the glass. |
+| Crown cap | aluminum, natural | `print/jlc/crown_cap_metal_V9` | Ø6.2 x 2.6, eight flutes. |
+| Sleeve | PLA, black | `print/sleeve_V9` | Glued into the cap; V8's Ø2.50 socket. Cut off the 0.2 mm disc it prints on. |
+
+`trial_shell`, `trial_bezel_ring`, `trial_crown_cap` and `trial_glass` in `print/` are the metal parts and the glass in PLA, to try everything before paying for metal.
+
+**Insulation:** the PCB touches only PLA. Put Kapton tape on the shell's floor under the cell holder and the switch. Before the cell goes in, check with a multimeter that no contact of the board is connected to the shell.
+
+![V9 steps](renders/assembly_V9.png)
+
+## Test print
+One plate with the V6 body (solid) and the whole V9 in PLA, see `PRINT_LOG.md`. **Press Print only, don't slice it again.** To try the bezel and the crown, fix the thread ring in the bezel ring and the sleeve in the cap with a drop of CA glue. Look at:
+- does the core snap in, and does it stay when the PCB is in;
+- does the switch have room above the floor (0.26 mm; its two cut leads are the lowest point);
+- does the bezel turn and clamp the PCB, does the crown click.
+
+## Order at JLC3DP (after the test print)
+Upload the three files in `print/jlc/` one by one, quantity 1. Technology SLM (Metal), material Aluminum 6061, surface finish yes, anodizing, matte.
+
+| File | Colour | Remark |
+|---|---|---|
+| `shell_metal_V9.stl` | Black | "Print with the back down. Supports only on the back, under the lugs and inside. The sides and the top rim are cosmetic. Hang from inside for anodizing." |
+| `bezel_ring_metal_V9.stl` | Natural | "Print with the flat side down. The rounded top is cosmetic. Hang from inside the bore." |
+| `crown_cap_metal_V9.stl` | Natural | "Print with the closed end up. Hang from inside the pocket." |
+
+- Metal powder doesn't replace supports: SLM parts stand on metal supports, which JLC3DP adds, cuts off, sands and blasts. No PETG cradle in these files. Marks can remain on the back, under the lugs and on the lowest 0.9 mm of the side. Their pages don't promise an orientation, so the remark is a request.
+- They may refuse the crown cap (minimum 5 x 5 x 5 mm, or 10 x 2 x 2): then make the crown in PLA. They may question the 0.8 mm spot under the switch: `SW_FLOOR` 1.2 makes the watch 10.8 mm thick.
+- Price: the V4 case was quoted at $7.13 with matte anodizing on 2026-12-22, without shipping.
+- A second 38 x 1.0 glass is needed; the present one is glued into the PLA bezel.
+
+**When the metal arrives:** measure the shell's inner diameter below the rim (drawn 38.9) and the smallest diameter of the bezel ring (drawn 36.0), set `CUP_AS_MADE` and `RING_BORE_AS_MADE` in `watch_metal.py`, run it, and print core and thread ring. The script checks that this works from -0.5 to +0.3 mm. If the snap groove came out badly, a drop of glue holds the core too.
+
+## What the V9 script checks
+- `python watch_metal.py`: no clashes; the squeezed core goes in and can't leave with the PCB in place; the PCB tilts in (4°); the bezel unscrews freely and holds when pulled (27 mm² of thread, V3 held with 31, V6 has 39); the crown is free at full press; the same with a shell 0.3 larger and 0.5 smaller; overhangs and thin spots of the PLA parts.
+- `python watch_metal.py --metal`: walls. Under 1.5 mm are only: behind the groove (1.0), under the switch (0.8), the collar around the crown hole (0.9), the ring under the glass (1.0) and rounded edges.
+
+`renders/render_V9.png` has the sections, `renders/render_parts_V9.png` the parts.
+
+Older versions are in `archive/V1/` to `archive/V7/`. V5 was the first metal design (36 mm glass, metal thread, never made).
