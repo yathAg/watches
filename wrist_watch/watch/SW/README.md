@@ -2,8 +2,9 @@
 
 | Folder | What |
 |---|---|
-| `binaryWatch/` | Current firmware (2026-12-22). Time is set with the button or from the PC. **Not yet run on the real watch**: compiled, logic-tested and run in an emulator only. |
+| `binaryWatch/` | Current firmware (2026-12-22). Time is set with the button or from the PC. **On the real watch since 2026-12-29**: uploaded and verified, starts, talks to the RTC, clock set from the PC. Buttons, display and sleep current still to be checked (below). |
 | `simpleTime/` | The firmware the watch has run for years. Known good; keep it as the fallback. |
+| `backup/` | What was on the watch until 2026-12-29: `..._full.hex` is all 32 KB as read, `..._restore.hex` the same without the bootloader, for writing back. It contains texts that `simpleTime` does not have, so it is not simply that sketch. |
 | `libraries/` | RTClib 2.1.1 and Adafruit BusIO (both sketches), LowPower (simpleTime only). |
 | `tests/` | PC tests for `binaryWatch` (below). |
 
@@ -75,11 +76,12 @@ button, 8 ms and bouncy presses, the lost-power warning and an RTC that does not
 
 ## Bench checklist for the first real upload
 
-1. Upload (`flash.ps1`). All LEDs light for 0.4 s; the script prints the watch's time.
+1. Upload. All LEDs light for 0.4 s; the script prints the watch's time. **Done 2026-12-29**, the clock was right to the second (LEDs not yet seen).
+   How: "Without the jig" in `..\..\programming_jig\SW\README.md`.
 2. Tap: time. Tap: date. Tap: time. Dark after 8 s.
 3. Hold 5 s, tap twice, wait 8 s: the hour is 2 later. Set it back with 22 taps.
 4. Hold 5 s, hold 1.5 s, tap: the minute moves; wait 8 s.
 5. Brightness and flicker against the old firmware. Brighter: lower `MIN_SLOTS`.
 6. Sleep current with a µA meter in series with the cell (display off). Compare with `simpleTime` if it is
    more than a few µA.
-7. If anything misbehaves: `flash.ps1 -Sketch simpleTime` puts the old firmware back.
+7. If anything misbehaves: `flash.ps1 -Sketch simpleTime` puts `simpleTime` on, or write `backup\flash_2026-12-29_restore.hex`.
